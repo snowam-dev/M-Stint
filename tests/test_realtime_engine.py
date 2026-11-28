@@ -5,11 +5,10 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import AsyncIterator, Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import pytest
 from fastapi.testclient import TestClient
 
 from mstint.adapters.base import SeriesAdapter
@@ -65,7 +64,12 @@ class _FakeAsyncRedis:
 class _FakeLiveAdapter(SeriesAdapter):
     series_id = SeriesId.F1
 
-    def __init__(self, snapshots: list[LiveTimingSnapshot], *, step_delay_sec: float = 0.01) -> None:
+    def __init__(
+        self,
+        snapshots: list[LiveTimingSnapshot],
+        *,
+        step_delay_sec: float = 0.01,
+    ) -> None:
         super().__init__(adapter_name="fake-f1-live")
         self._snapshots = snapshots
         self._step_delay_sec = step_delay_sec
@@ -194,8 +198,8 @@ def test_sqlite_repository_and_scheduler_window_lifecycle(tmp_path: Path) -> Non
     db_path = tmp_path / "calendar.db"
     repo = SQLiteScheduleRepository(db_path)
 
-    starts = datetime(2026, 7, 5, 14, 0, tzinfo=timezone.utc)
-    ends = datetime(2026, 7, 5, 16, 0, tzinfo=timezone.utc)
+    starts = datetime(2026, 7, 5, 14, 0, tzinfo=UTC)
+    ends = datetime(2026, 7, 5, 16, 0, tzinfo=UTC)
     session = ScheduledSession(
         session_id="2026-f1-silverstone-race",
         series_id=SeriesId.F1,
@@ -275,7 +279,7 @@ def test_engine_app_rest_ws_delta_and_schedule_api() -> None:
         adapter_factory=factory,
     )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     active_payload = ScheduledSession(
         session_id="live-f1-test",
         series_id=SeriesId.F1,
