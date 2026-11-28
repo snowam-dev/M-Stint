@@ -383,4 +383,12 @@ def main(argv: list[str] | None = None) -> int:
             )
         if args.replay_command == "normalize":
             return _cmd_replay_normalize(args.file, args.output)
+    if args.command == "engine" and args.engine_command == "serve":
+        return _cmd_engine_serve(
+            db_path=args.db,
+            host=args.host,
+            port=args.port,
+            throttle_ms=args.throttle_ms,
+            scheduler_interval_sec=args.scheduler_interval_sec,
+        )
     return 1

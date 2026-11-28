@@ -31,8 +31,12 @@ M-Stint follows a Hub-and-Spoke Pub/Sub architecture so upstream timing feeds ar
   - Exponential-backoff reconnection (`BackoffPolicy`, `AdapterHealthTracker`) and SignalR `.z` decompression + recursive `deep_merge_patch`
   - **Formula 1 SignalR Adapter** (`F1Adapter`) and **NASCAR JSON Polling Adapter** (`NASCARAdapter`) with adapter registry
   - Offline raw-to-snapshot CLI normalization (`mstint replay normalize`) and raw `.jsonl` fixtures
-- **Phase 4 — FastAPI + WebSocket Delta Engine** *(Next)*
-- **Phase 5 — Next.js + Tailwind + Zustand Timing UI**
+- **Phase 4 — FastAPI + WebSocket Delta Engine** *(Complete)*
+  - `TimingStateStore` abstraction (`InMemoryStateStore` + `RedisStateStore` Pub/Sub)
+  - Throttled `LiveTimingBroadcaster` (`250`–`500`ms coalescing + `LiveTimingDelta` bandwidth reduction)
+  - Calendar persistence (`SQLiteScheduleRepository` + PostgreSQL DDL in `sql/001_race_calendar.sql`) and `SessionScheduler` (`-15m` ON / `+30m` OFF)
+  - FastAPI REST + WebSocket backend (`/api/live/{seriesId}`, `/ws/live/{seriesId}`, `/live/{seriesId}`, `/api/schedule`)
+- **Phase 5 — Next.js + Tailwind + Zustand Timing UI** *(Next)*
 - **Phase 6 & 7 — Multi-Series Hub & Operations**
 
 ## Quickstart
@@ -59,6 +63,9 @@ mstint replay serve fixtures/replays/f1_monaco_sample.jsonl --speed 5 --loop
 mstint replay normalize fixtures/replays/f1_signalr_raw_sample.jsonl -o out/f1_norm.jsonl
 mstint replay normalize fixtures/replays/nascar_poll_raw_sample.jsonl -o out/nascar_norm.jsonl
 
+# Phase 4: Start the real-time timing engine with auto-scheduler
+mstint engine serve --db data/mstint.db --throttle-ms 300
+
 # Run tests and linter
 pytest
 ruff check src tests
@@ -68,3 +75,4 @@ Docs:
 - [docs/phase-1-unified-schema.md](docs/phase-1-unified-schema.md)
 - [docs/phase-2-replay-engine.md](docs/phase-2-replay-engine.md)
 - [docs/phase-3-series-adapters.md](docs/phase-3-series-adapters.md)
+- [docs/phase-4-realtime-engine.md](docs/phase-4-realtime-engine.md)
