@@ -334,6 +334,16 @@ def test_engine_app_rest_ws_delta_and_schedule_api() -> None:
         assert metrics_resp.status_code == 200
         assert len(metrics_resp.json()["workers"]) == 1
 
+        global_hub_resp = client.get("/api/hub")
+        assert global_hub_resp.status_code == 200
+        hub_body = global_hub_resp.json()
+        assert len(hub_body["liveNow"]) == 1
+        assert hub_body["liveNow"][0]["leaderName"] == snaps[-1].competitors[0].active_driver_name
+        assert len(hub_body["upcomingWeekend"]) == 1
+        assert hub_body["upcomingWeekend"][0]["isActiveWindow"] is True
+        assert len(hub_body["supportedSeries"]) == len(SeriesId)
+        assert all(item["adapterAvailable"] for item in hub_body["supportedSeries"])
+
         del_resp = client.delete("/api/schedule/live-f1-test")
         assert del_resp.status_code == 200
         assert del_resp.json()["reconcile"]["stopped"] == ["live-f1-test"]

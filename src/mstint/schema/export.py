@@ -6,11 +6,12 @@ import json
 import types
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Literal, Union, get_args, get_origin, get_type_hints
+from typing import Annotated, Any, Literal, Union, get_args, get_origin, get_type_hints
 
 from pydantic import BaseModel
 from pydantic.alias_generators import to_camel
 
+from mstint.schema.delta import LiveTimingDelta
 from mstint.schema.enums import (
     AdapterConnectionStatus,
     CompetitorStatus,
@@ -89,6 +90,7 @@ EXPORTED_MODELS: tuple[type[BaseModel], ...] = (
     RaceControlMessage,
     FeedHealth,
     LiveTimingSnapshot,
+    LiveTimingDelta,
 )
 
 SERIES_EXTRA_MODELS: tuple[type[BaseModel], ...] = (
@@ -119,6 +121,8 @@ def render_json_schema() -> str:
 
 def _python_type_to_ts(annotation: object) -> str:
     """Convert a Python typing annotation used in schema models to a TypeScript type."""
+    if annotation is Any:
+        return "unknown"
     if annotation is str:
         return "string"
     if annotation is int or annotation is float:
@@ -152,6 +156,11 @@ def _python_type_to_ts(annotation: object) -> str:
         if " | " in item_ts:
             return f"({item_ts})[]"
         return f"{item_ts}[]"
+
+    if origin is dict:
+        key_ts = _python_type_to_ts(args[0])
+        val_ts = _python_type_to_ts(args[1])
+        return f"Record<{key_ts}, {val_ts}>"
 
     if origin in (types.UnionType, Union):
         ts_parts = [_python_type_to_ts(arg) for arg in args]

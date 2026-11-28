@@ -2,6 +2,7 @@
 
 from mstint.engine.app import create_engine_app
 from mstint.engine.broadcaster import LiveStreamMode, LiveTimingBroadcaster, delta_has_changes
+from mstint.engine.postgres import PostgresScheduleRepository, normalize_postgres_url
 from mstint.engine.scheduler import (
     AdapterFactory,
     AdapterWorker,
@@ -26,6 +27,7 @@ __all__ = [
     "InMemoryStateStore",
     "LiveStreamMode",
     "LiveTimingBroadcaster",
+    "PostgresScheduleRepository",
     "RedisStateStore",
     "SQLiteScheduleRepository",
     "ScheduleReconcileResult",
@@ -36,4 +38,5 @@ __all__ = [
     "build_ws_envelope",
     "create_engine_app",
     "delta_has_changes",
+    "normalize_postgres_url",
 ]

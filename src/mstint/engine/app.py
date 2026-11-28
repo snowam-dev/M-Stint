@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
-from typing import Annotated, Any
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING, Annotated, Any
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 
+from mstint.adapters import ADAPTER_REGISTRY
 from mstint.engine.broadcaster import LiveStreamMode, LiveTimingBroadcaster
 from mstint.engine.scheduler import (
     AdapterFactory,
@@ -18,6 +21,10 @@ from mstint.engine.scheduler import (
 )
 from mstint.engine.store import InMemoryStateStore, TimingStateStore
 from mstint.schema.enums import SeriesId
+from mstint.schema.series import SERIES_CATALOG
+
+if TYPE_CHECKING:
+    from mstint.ops.alerts import FeedWatchdog, WebhookAlertNotifier
 
 
 def create_engine_app(
@@ -28,8 +35,14 @@ def create_engine_app(
     scheduler_interval_sec: float = 30.0,
     adapter_factory: AdapterFactory | None = None,
     auto_start_scheduler: bool = True,
+    cors_origins: Sequence[str] = ("*",),
+    alert_notifier: WebhookAlertNotifier | None = None,
+    watchdog_stall_ms: int = 30_000,
+    watchdog_interval_sec: float = 10.0,
 ) -> FastAPI:
-    """Create the Phase 4 FastAPI + WebSocket real-time timing backend."""
+    """Create the Phase 4+ FastAPI + WebSocket real-time timing backend."""
+    from mstint.ops.alerts import FeedWatchdog
+
     state_store = store or InMemoryStateStore()
     schedule_repo = repository or SQLiteScheduleRepository(":memory:")
     broadcaster = LiveTimingBroadcaster(state_store, throttle_ms=throttle_ms)
@@ -38,15 +51,28 @@ def create_engine_app(
         broadcaster,
         adapter_factory=adapter_factory,
     )
+    watchdog: FeedWatchdog | None = (
+        FeedWatchdog(
+            scheduler,
+            alert_notifier,
+            stall_threshold_ms=watchdog_stall_ms,
+        )
+        if alert_notifier is not None
+        else None
+    )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         if auto_start_scheduler:
             await scheduler.reconcile_once()
             scheduler.start_loop(interval_sec=scheduler_interval_sec)
+        if watchdog is not None:
+            watchdog.start_loop(interval_sec=watchdog_interval_sec)
         try:
             yield
         finally:
+            if watchdog is not None:
+                await watchdog.stop()
             await scheduler.stop_all()
             await broadcaster.shutdown()
 
@@ -55,10 +81,18 @@ def create_engine_app(
         version="0.1.0",
         lifespan=lifespan,
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(cors_origins),
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.state.store = state_store
     app.state.repository = schedule_repo
     app.state.broadcaster = broadcaster
     app.state.scheduler = scheduler
+    app.state.watchdog = watchdog
 
     @app.get("/health")
     async def health() -> dict[str, Any]:
@@ -165,6 +199,60 @@ def create_engine_app(
             "throttleMs": broadcaster.throttle_ms,
             "channels": broadcaster.metrics(),
             "workers": scheduler.worker_statuses(),
+        }
+
+    @app.get("/api/hub")
+    async def global_hub() -> dict[str, Any]:
+        live_snaps = await state_store.list_live_snapshots()
+        now = datetime.now(UTC)
+        scheduled = schedule_repo.list_sessions(only_enabled=True)
+        upcoming = [
+            sess
+            for sess in scheduled
+            if sess.ends_at + timedelta(minutes=sess.post_window_minutes) >= now
+        ]
+        return {
+            "generatedAt": now.isoformat(),
+            "liveNow": [
+                {
+                    "seriesId": snap.series_id.value,
+                    "eventId": snap.event_id,
+                    "eventName": snap.event_name,
+                    "sessionId": snap.session.session_id,
+                    "sessionName": snap.session.name,
+                    "status": snap.session.status.value,
+                    "timingFormat": snap.session.timing_format.value,
+                    "currentLap": snap.session.current_lap,
+                    "totalLaps": snap.session.total_laps,
+                    "timeRemainingMs": snap.session.time_remaining_ms,
+                    "leaderName": (
+                        snap.competitors[0].active_driver_name if snap.competitors else None
+                    ),
+                    "leaderTeamColor": (
+                        snap.competitors[0].team_color if snap.competitors else None
+                    ),
+                    "competitorCount": len(snap.competitors),
+                    "timestampMs": snap.timestamp_ms,
+                }
+                for snap in live_snaps
+            ],
+            "upcomingWeekend": [
+                {
+                    **sess.model_dump(mode="json", by_alias=True),
+                    "isActiveWindow": sess.is_active_at(now),
+                }
+                for sess in upcoming
+            ],
+            "supportedSeries": [
+                {
+                    "seriesId": meta.series_id.value,
+                    "displayName": meta.display_name,
+                    "shortName": meta.short_name,
+                    "classes": list(meta.classes),
+                    "adapterAvailable": meta.series_id in ADAPTER_REGISTRY,
+                }
+                for meta in SERIES_CATALOG.values()
+            ],
         }
 
     return app

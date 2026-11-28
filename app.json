@@ -1,0 +1,47 @@
+{
+  "name": "M-Stint Live Motorsport Timing API",
+  "description": "Multi-series live motorsport timing engine and WebSocket delta server.",
+  "repository": "https://github.com/vishwa/M-Stint",
+  "keywords": ["motorsport", "f1", "wec", "motogp", "wrc", "nascar", "fastapi", "websockets"],
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "env": {
+    "MSTINT_MODE": {
+      "description": "Set to 'replay' for looping demo telemetry on Heroku, or 'engine' for live scheduled feeds.",
+      "value": "replay"
+    },
+    "MSTINT_REPLAY_FILE": {
+      "description": "Replay JSONL fixture used when MSTINT_MODE=replay.",
+      "value": "fixtures/replays/f1_monaco_sample.jsonl"
+    },
+    "MSTINT_REPLAY_SPEED": {
+      "description": "Replay speed multiplier when MSTINT_MODE=replay.",
+      "value": "2.0"
+    },
+    "MSTINT_REPLAY_LOOP": {
+      "description": "Loop replay continuously when MSTINT_MODE=replay.",
+      "value": "true"
+    },
+    "MSTINT_CORS_ORIGINS": {
+      "description": "Comma-separated allowed frontend origins (e.g. https://your-app.vercel.app).",
+      "value": "*"
+    },
+    "MSTINT_THROTTLE_MS": {
+      "description": "WebSocket delta batching interval in milliseconds (250-500ms recommended).",
+      "value": "300"
+    },
+    "MSTINT_DISCORD_WEBHOOK_URL": {
+      "description": "Optional Discord webhook URL for 30s stall and crash alerts.",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  }
+}

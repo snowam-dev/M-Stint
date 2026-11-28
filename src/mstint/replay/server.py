@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 
 from mstint.replay.models import (
     ReplayControlAction,
@@ -200,6 +201,13 @@ def create_replay_app_from_engine(engine: ReplayEngine) -> FastAPI:
         title="M-Stint Mock Replay Feed Server",
         version="0.1.0",
         lifespan=lifespan,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
     app.state.replay_hub = hub
 

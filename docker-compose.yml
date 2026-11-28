@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mstint
+      POSTGRES_USER: mstint
+      POSTGRES_PASSWORD: mstint_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/001_race_calendar.sql:/docker-entrypoint-initdb.d/001_race_calendar.sql:ro
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      MSTINT_MODE: engine
+      MSTINT_THROTTLE_MS: "300"
+      MSTINT_CORS_ORIGINS: "http://localhost:3000"
+      DATABASE_URL: "postgresql://mstint:mstint_dev_password@postgres:5432/mstint"
+      REDIS_URL: "redis://redis:6379/0"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped

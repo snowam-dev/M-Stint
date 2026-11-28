@@ -243,3 +243,18 @@ export interface LiveTimingSnapshot {
   raceControl: RaceControlMessage[];
   feedHealth: FeedHealth;
 }
+
+export interface LiveTimingDelta {
+  schemaVersion: string;
+  seriesId: SeriesId;
+  sessionId: string;
+  timestampMs: number;
+  sequence: number;
+  sessionPatch: Record<string, unknown>;
+  weatherPatch: Record<string, unknown> | null;
+  competitorOrder: string[] | null;
+  competitorsUpserted: Record<string, unknown>[];
+  competitorsRemoved: string[];
+  raceControlAdded: Record<string, unknown>[];
+  feedHealthPatch: Record<string, unknown>;
+}

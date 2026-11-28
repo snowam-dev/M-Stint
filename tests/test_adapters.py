@@ -16,7 +16,12 @@ from mstint.adapters import (
     AdapterHealthTracker,
     BackoffPolicy,
     F1Adapter,
+    F2Adapter,
+    F3Adapter,
+    MotoGPAdapter,
     NASCARAdapter,
+    WECAdapter,
+    WRCAdapter,
     create_adapter,
     decompress_zlib_stream,
     deep_merge_patch,
@@ -28,6 +33,7 @@ from mstint.replay import SessionRecorder, load_replay_records
 from mstint.schema import (
     AdapterConnectionStatus,
     CompetitorStatus,
+    CompetitorType,
     GapType,
     SegmentStatus,
     SeriesId,
@@ -298,13 +304,15 @@ def test_nascar_adapter_polling_etag_units_and_overtime() -> None:
 def test_adapter_registry_and_cli_normalize(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert SeriesId.F1 in ADAPTER_REGISTRY
-    assert SeriesId.NASCAR in ADAPTER_REGISTRY
+    assert set(ADAPTER_REGISTRY.keys()) == set(SeriesId)
     assert get_adapter_class(SeriesId.F1) is F1Adapter
+    assert get_adapter_class(SeriesId.F2) is F2Adapter
+    assert get_adapter_class(SeriesId.F3) is F3Adapter
+    assert get_adapter_class(SeriesId.WEC) is WECAdapter
+    assert get_adapter_class(SeriesId.MOTOGP) is MotoGPAdapter
+    assert get_adapter_class(SeriesId.WRC) is WRCAdapter
+    assert get_adapter_class(SeriesId.NASCAR) is NASCARAdapter
     assert isinstance(create_adapter(SeriesId.F1), F1Adapter)
-
-    with pytest.raises(KeyError, match="No adapter registered"):
-        get_adapter_class(SeriesId.MOTOGP)
 
     norm_out = tmp_path / "f1_normalized.jsonl"
     code = cli_main(
@@ -321,3 +329,282 @@ def test_adapter_registry_and_cli_normalize(
     normalized = load_replay_records(norm_out, validate_snapshots=True)
     assert len(normalized) == 3
     assert normalized[-1].to_snapshot().competitors[0].entry_number == "81"
+
+
+def test_f2_and_f3_adapters_reuse_signalr_pipeline() -> None:
+    f2_adapter = F2Adapter()
+    f3_adapter = F3Adapter()
+    raw_f2 = {
+        "SessionInfo": {
+            "Key": 202601,
+            "Name": "Feature Race",
+            "Type": "Race",
+            "SessionStatus": "Started",
+            "Meeting": {
+                "Key": 501,
+                "Name": "Silverstone",
+                "Location": "Silverstone",
+                "Country": {"Code": "GBR"},
+                "Circuit": {"ShortName": "Silverstone"},
+            },
+        },
+        "TrackStatus": {"Status": "1"},
+        "LapCount": {"CurrentLap": 14, "TotalLaps": 29},
+        "DriverList": {
+            "1": {
+                "FullName": "Arvid Lindblad",
+                "Tla": "LIN",
+                "TeamName": "Campos",
+                "TeamColour": "FF6A00",
+                "CountryCode": "GBR",
+            },
+        },
+        "TimingData": {
+            "Lines": {
+                "1": {
+                    "Position": "1",
+                    "NumberOfLaps": 14,
+                    "NumberOfPitStops": 1,
+                    "InPit": False,
+                    "LastLapTime": {"Value": "1:42.100"},
+                    "BestLapTime": {"Value": "1:41.800"},
+                    "Sectors": [{"Value": "30.100", "OverallFastest": True}],
+                }
+            }
+        },
+        "TimingAppData": {
+            "Lines": {"1": {"GridPos": "2", "Stints": {"0": {"Compound": "PRIME", "TotalLaps": 6}}}}
+        },
+    }
+
+    async def run() -> tuple:
+        return await f2_adapter.normalize(raw_f2), await f3_adapter.normalize(raw_f2)
+
+    f2_snap, f3_snap = asyncio.run(run())
+    assert f2_snap.series_id == SeriesId.F2
+    assert f2_snap.competitors[0].vehicle_class == "F2"
+    assert f2_snap.competitors[0].tyres is not None
+    assert f2_snap.competitors[0].tyres.compound == TyreCompound.PRIME
+    assert f2_snap.competitors[0].series_extra is not None
+    assert f2_snap.competitors[0].series_extra.mandatory_pit_done is True
+
+    assert f3_snap.series_id == SeriesId.F3
+    assert f3_snap.competitors[0].vehicle_class == "F3"
+
+
+def test_wec_alkamel_motogp_and_wrc_adapters() -> None:
+    wec_adapter = WECAdapter(poll_interval_sec=3.0)
+    motogp_adapter = MotoGPAdapter(poll_interval_sec=2.0)
+    wrc_adapter = WRCAdapter(poll_interval_sec=4.0)
+
+    wec_payload = {
+        "event": {
+            "event_id": "wec-lemans",
+            "name": "24 Hours of Le Mans",
+            "circuit": "Le Mans",
+            "country_code": "FR",
+        },
+        "session": {
+            "session_id": "race",
+            "name": "Race",
+            "type": "RACE",
+            "status": "FCY",
+            "remaining": "12:33:30",
+            "current_lap": 142,
+        },
+        "entries": [
+            {
+                "number": "51",
+                "position": 1,
+                "class": "HYPERCAR",
+                "class_position": 1,
+                "team": "Ferrari AF Corse",
+                "team_color": "#E8002D",
+                "manufacturer": "Ferrari",
+                "homologation": "LMH",
+                "state": "RUN",
+                "laps": 142,
+                "last_lap": "3:28.452",
+                "best_lap": "3:26.910",
+                "s1": "32.100",
+                "s2": "1:19.400",
+                "s3": "1:36.952",
+                "pit_stops": 12,
+                "tyre_compound": "MEDIUM",
+                "virtual_energy_pct": 44.8,
+                "drivers": [
+                    {
+                        "name": "Alessandro Pier Guidi",
+                        "country": "IT",
+                        "rating": "PLATINUM",
+                        "active": True,
+                    },
+                    {
+                        "name": "James Calado",
+                        "country": "GB",
+                        "rating": "PLATINUM",
+                        "active": False,
+                    },
+                ],
+            },
+            {
+                "number": "92",
+                "position": 2,
+                "class": "LMGT3",
+                "class_position": 1,
+                "team": "Manthey",
+                "team_color": "#16A34A",
+                "manufacturer": "Porsche",
+                "homologation": "LMGT3",
+                "state": "RUN",
+                "gap_laps": 12,
+                "interval_laps": 12,
+                "laps": 130,
+                "last_lap": "3:56.810",
+                "best_lap": "3:55.190",
+                "s1": "36.910",
+                "s2": "1:30.400",
+                "s3": "1:49.500",
+                "pit_stops": 10,
+                "tyre_compound": "MEDIUM",
+                "drivers": [
+                    {
+                        "name": "Richard Lietz",
+                        "country": "AT",
+                        "rating": "PLATINUM",
+                        "active": True,
+                    }
+                ],
+            },
+        ],
+    }
+
+    motogp_payload = {
+        "head": {
+            "event_id": "mgp-mugello",
+            "event_name": "Italian GP",
+            "circuit_name": "Mugello",
+            "country_code": "IT",
+            "current_lap": 14,
+            "total_laps": 23,
+            "status": "GREEN",
+        },
+        "riders": [
+            {
+                "pos": 1,
+                "rider_number": "93",
+                "rider_name": "Marc Marquez",
+                "country": "ES",
+                "team": "Ducati Lenovo Team",
+                "bike": "Ducati",
+                "laps": 14,
+                "last_lap": "1:45.612",
+                "best_lap": "1:45.432",
+                "sectors": {"t1": "26.310", "t2": "22.510", "t3": "29.890", "t4": "26.902"},
+                "front_tyre": "H",
+                "rear_tyre": "M",
+                "top_speed_kph": 361.4,
+            },
+            {
+                "pos": 2,
+                "rider_number": "63",
+                "rider_name": "Francesco Bagnaia",
+                "country": "IT",
+                "team": "Ducati Lenovo Team",
+                "bike": "Ducati",
+                "status": "CRASH",
+                "gap_first": "0.412",
+                "gap_prev": "0.412",
+                "laps": 13,
+                "sectors": {"t1": "26.420", "t2": "22.410"},
+                "front_tyre": "M",
+                "rear_tyre": "M",
+                "long_lap_pending": 1,
+            },
+        ],
+    }
+
+    wrc_payload = {
+        "rally": {
+            "event_id": "wrc-finland",
+            "name": "Rally Finland",
+            "location": "Jyvaskyla",
+            "country_code": "FI",
+            "surface": "GRAVEL",
+        },
+        "stage": {
+            "number": 4,
+            "name": "Ouninpohja 1",
+            "total_stages": 20,
+            "distance_km": 32.98,
+            "status": "RUNNING",
+        },
+        "crews": [
+            {
+                "overall_pos": 1,
+                "car_number": "69",
+                "driver": "Kalle Rovanpera",
+                "driver_country": "FI",
+                "codriver": "Jonne Halttunen",
+                "codriver_country": "FI",
+                "team": "Toyota GAZOO Racing",
+                "manufacturer": "Toyota",
+                "class": "RALLY1",
+                "status": "STAGE_FINISHED",
+                "stages_completed": 4,
+                "stage_time": "15:04.210",
+                "overall_time": "53:04.920",
+                "splits": ["3:31.400", "7:22.800", "11:18.100", "15:04.210"],
+                "tyre_compound": "GRAVEL_SOFT",
+                "stage_pos": 1,
+            },
+            {
+                "overall_pos": 2,
+                "car_number": "11",
+                "driver": "Thierry Neuville",
+                "driver_country": "BE",
+                "codriver": "Martijn Wydaeghe",
+                "codriver_country": "BE",
+                "team": "Hyundai Motorsport",
+                "manufacturer": "Hyundai",
+                "class": "RALLY1",
+                "status": "ON_STAGE",
+                "overall_gap": "14.600",
+                "overall_diff_prev": "14.600",
+                "penalty_ms": 10000,
+                "splits": ["3:32.900", "7:25.100"],
+                "tyre_compound": "GRAVEL_HARD",
+            },
+        ],
+    }
+
+    async def run() -> tuple:
+        return (
+            await wec_adapter.normalize(wec_payload),
+            await motogp_adapter.normalize(motogp_payload),
+            await wrc_adapter.normalize(wrc_payload),
+        )
+
+    wec_snap, mgp_snap, wrc_snap = asyncio.run(run())
+
+    assert wec_snap.session.timing_format == TimingFormat.CIRCUIT_TIMED
+    assert wec_snap.session.status == TrackStatus.FCY
+    assert wec_snap.competitors[0].active_driver_name == "Alessandro Pier Guidi"
+    assert len(wec_snap.competitors[0].drivers) == 2
+    assert wec_snap.competitors[1].class_position == 1
+    assert wec_snap.competitors[1].gap_to_leader.type == GapType.LAPS
+
+    assert mgp_snap.competitors[0].competitor_type == CompetitorType.MOTORCYCLE
+    assert len(mgp_snap.competitors[0].sectors) == 4
+    assert mgp_snap.competitors[0].tyres is not None
+    assert mgp_snap.competitors[0].tyres.front_compound == TyreCompound.HARD
+    assert mgp_snap.competitors[0].tyres.rear_compound == TyreCompound.MEDIUM
+    assert mgp_snap.competitors[1].status == CompetitorStatus.CRASHED
+
+    assert wrc_snap.session.timing_format == TimingFormat.RALLY_STAGE
+    assert wrc_snap.session.stage is not None
+    assert wrc_snap.session.stage.distance_meters == 32980
+    assert len(wrc_snap.competitors[0].drivers) == 2
+    assert wrc_snap.competitors[0].sectors[0].is_cumulative is True
+    assert wrc_snap.competitors[1].penalty_time_ms == 10000
+

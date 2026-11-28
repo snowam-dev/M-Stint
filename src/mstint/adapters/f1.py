@@ -50,6 +50,7 @@ from mstint.schema.models import (
     PitInfo,
     RaceControlMessage,
     SegmentTime,
+    SeriesExtra,
     SessionState,
     TyreStintInfo,
     VenueInfo,
@@ -89,6 +90,8 @@ _F1_COMPOUND_MAP: dict[str, TyreCompound] = {
     "SOFT": TyreCompound.SOFT,
     "MEDIUM": TyreCompound.MEDIUM,
     "HARD": TyreCompound.HARD,
+    "PRIME": TyreCompound.PRIME,
+    "OPTION": TyreCompound.OPTION,
     "INTERMEDIATE": TyreCompound.INTERMEDIATE,
     "WET": TyreCompound.WET,
     "HYPERSOFT": TyreCompound.SUPERSOFT,
@@ -178,9 +181,13 @@ def _slugify(value: str) -> str:
 
 
 class F1Adapter(SeriesAdapter):
-    """Formula 1 SignalR adapter supporting negotiation, .z decompression, and state merging."""
+    """FIA SignalR adapter supporting negotiation, .z decompression, and state merging."""
 
     series_id = SeriesId.F1
+    vehicle_class = "F1"
+    default_manufacturer: str | None = None
+    default_event_title = "Formula 1 Grand Prix"
+    default_adapter_name = "f1-signalr"
 
     def __init__(
         self,
@@ -191,11 +198,15 @@ class F1Adapter(SeriesAdapter):
         skip_negotiate: bool = False,
         http_transport: httpx.AsyncBaseTransport | None = None,
         ws_connect: WsConnectFn | None = None,
-        adapter_name: str = "f1-signalr",
+        adapter_name: str | None = None,
         backoff: BackoffPolicy | None = None,
         recorder: SessionRecorder | None = None,
     ) -> None:
-        super().__init__(adapter_name=adapter_name, backoff=backoff, recorder=recorder)
+        super().__init__(
+            adapter_name=adapter_name or self.default_adapter_name,
+            backoff=backoff,
+            recorder=recorder,
+        )
         self.negotiate_url = negotiate_url
         self.ws_url = ws_url
         self.topics = topics
@@ -347,14 +358,14 @@ class F1Adapter(SeriesAdapter):
         country = meeting.get("Country", {}) if isinstance(meeting, Mapping) else {}
 
         meeting_key = meeting.get("Key") or session_info.get("Key") or "live"
-        event_id = f"f1-{meeting_key}"
+        event_id = f"{self.series_id.value}-{meeting_key}"
         event_name = (
             meeting.get("OfficialName")
             or meeting.get("Name")
             or session_info.get("MeetingName")
-            or "Formula 1 Grand Prix"
+            or self.default_event_title
         )
-        circuit_name = circuit.get("ShortName") or meeting.get("Location") or "Formula 1 Circuit"
+        circuit_name = circuit.get("ShortName") or meeting.get("Location") or "FIA Circuit"
         city = meeting.get("Location")
         country_code = normalize_country_code(country.get("Code")) or "GB"
         surface = (
@@ -408,7 +419,7 @@ class F1Adapter(SeriesAdapter):
             time_remaining_ms = parse_lap_time_ms(str(extrapolated["Remaining"]))
 
         session_state = SessionState(
-            session_id=f"f1-{session_info.get('Key', 'session')}",
+            session_id=f"{self.series_id.value}-{session_info.get('Key', 'session')}",
             name=raw_name,
             type=session_type,
             timing_format=timing_format,
@@ -465,7 +476,21 @@ class F1Adapter(SeriesAdapter):
                         pos_map[str(num)] = dict(coords)
         return car_map, pos_map
 
-    def _parse_competitors(self) -> list[CompetitorEntry]:
+    def _build_series_extra(
+        self,
+        *,
+        session_type: SessionType,
+        telemetry: CompetitorTelemetry | None,
+        stops: int,
+        in_pit: bool,
+        line: Mapping[str, Any],
+    ) -> SeriesExtra:
+        del session_type, stops, in_pit, line
+        return F1Extra(
+            drs_enabled=telemetry.drs_active if telemetry else None,
+        )
+
+    def _parse_competitors(self, session_type: SessionType) -> list[CompetitorEntry]:
         driver_list = self._state.get("DriverList", {})
         timing_lines = self._state.get("TimingData", {}).get("Lines", {})
         app_lines = self._state.get("TimingAppData", {}).get("Lines", {})
@@ -598,6 +623,7 @@ class F1Adapter(SeriesAdapter):
                 )
 
             in_pit = bool(line.get("InPit", False)) and comp_status == CompetitorStatus.IN_PIT
+            stops_count = int(line.get("NumberOfPitStops") or 0)
             entry = CompetitorEntry(
                 id=f"car-{num}",
                 entry_number=str(num),
@@ -615,8 +641,8 @@ class F1Adapter(SeriesAdapter):
                 active_driver_name=full_name,
                 team_name=team_name,
                 team_color=team_color,
-                manufacturer=team_name,
-                vehicle_class="F1",
+                manufacturer=self.default_manufacturer or team_name,
+                vehicle_class=self.vehicle_class,
                 position=pos,
                 class_position=pos,
                 grid_position=(
@@ -631,13 +657,17 @@ class F1Adapter(SeriesAdapter):
                 sectors=sectors,
                 pit=PitInfo(
                     in_pit=in_pit,
-                    stops=int(line.get("NumberOfPitStops") or 0),
+                    stops=stops_count,
                 ),
                 tyres=tyres,
                 speed_trap_kph=speed_trap,
                 telemetry=telemetry,
-                series_extra=F1Extra(
-                    drs_enabled=telemetry.drs_active if telemetry else None,
+                series_extra=self._build_series_extra(
+                    session_type=session_type,
+                    telemetry=telemetry,
+                    stops=stops_count,
+                    in_pit=in_pit,
+                    line=line,
                 ),
             )
             num_sort = int(num) if str(num).isdigit() else 999
@@ -682,7 +712,7 @@ class F1Adapter(SeriesAdapter):
             entry_num = msg.get("RacingNumber")
             messages.append(
                 RaceControlMessage(
-                    id=f"rc-f1-{idx}",
+                    id=f"rc-{self.series_id.value}-{idx}",
                     timestamp_ms=ts_ms,
                     category=category,
                     severity=severity,
@@ -697,7 +727,7 @@ class F1Adapter(SeriesAdapter):
     def _build_snapshot(self) -> LiveTimingSnapshot:
         now_ms = self._last_upstream_ms or (time.time_ns() // 1_000_000)
         event_id, event_name, venue, session_state = self._parse_session_and_venue()
-        competitors = self._parse_competitors()
+        competitors = self._parse_competitors(session_state.type)
 
         overall_best_lap = compute_overall_best_lap(competitors)
         overall_best_sectors = compute_overall_best_sectors(competitors)
@@ -709,7 +739,7 @@ class F1Adapter(SeriesAdapter):
         )
 
         return LiveTimingSnapshot(
-            series_id=SeriesId.F1,
+            series_id=self.series_id,
             event_id=event_id,
             event_name=event_name,
             venue=venue,

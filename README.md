@@ -36,8 +36,20 @@ M-Stint follows a Hub-and-Spoke Pub/Sub architecture so upstream timing feeds ar
   - Throttled `LiveTimingBroadcaster` (`250`–`500`ms coalescing + `LiveTimingDelta` bandwidth reduction)
   - Calendar persistence (`SQLiteScheduleRepository` + PostgreSQL DDL in `sql/001_race_calendar.sql`) and `SessionScheduler` (`-15m` ON / `+30m` OFF)
   - FastAPI REST + WebSocket backend (`/api/live/{seriesId}`, `/ws/live/{seriesId}`, `/live/{seriesId}`, `/api/schedule`)
-- **Phase 5 — Next.js + Tailwind + Zustand Timing UI** *(Next)*
-- **Phase 6 & 7 — Multi-Series Hub & Operations**
+- **Phase 5 — Next.js + Tailwind + Zustand Timing UI** *(Complete)*
+  - App Router UI in `web/` consuming auto-generated `@mstint/types` (`packages/types/src/timing.ts`)
+  - `React.memo` row isolation with fine-grained Zustand selectors & toggleable Framer Motion overtake animations
+  - Strict `tabular-nums`, universal Purple/Green/Yellow/Red color coding, multi-class tabs, and mobile tap-to-expand crew/telemetry drawers
+  - **Spoiler-Free TV Sync Delay Slider** (`0–90s` local WebSocket buffer), `LIVE` / `REPLAY` / `RECONNECTING` / `DEMO` badge, and offline Demo mode across all 7 championships
+- **Phase 6 — Scaling to All 7 Motorsports & Global Hub** *(Complete)*
+  - All 7 target series registered in `ADAPTER_REGISTRY`: `F1Adapter`, `F2Adapter`, `F3Adapter`, `WECAdapter` (`AlKamelAdapter`), `MotoGPAdapter`, `WRCAdapter`, and `NASCARAdapter`
+  - Unified Hub API (`GET /api/hub`) serving active `liveNow` sessions, `upcomingWeekend` calendar, and championship availability
+  - Frontend **Live Now** banner, local-timezone **Upcoming This Weekend** calendar, and per-class entry counts
+- **Phase 7 — Deployment, Monitoring & Operations** *(Complete)*
+  - **Vercel Frontend (`web/vercel.json`)** with `NEXT_PUBLIC_API_URL` auto-connect to Heroku WebSockets
+  - **Heroku Backend (`Procfile`, `requirements.txt`, `.python-version`, `app.json`, `mstint.deploy.asgi:create_app`)** supporting `MSTINT_MODE=replay|engine`, Heroku Postgres (`PostgresScheduleRepository`), and Heroku Redis (`RedisStateStore`)
+  - **Monitoring & Alerts (`FeedWatchdog` + `WebhookAlertNotifier`)**: 30s feed stall & crash alerts to **Discord** or **Telegram** with cooldown & recovery notifications
+  - Portable `Dockerfile` and `docker-compose.yml` for self-hosted deployments
 
 ## Quickstart
 
@@ -66,9 +78,13 @@ mstint replay normalize fixtures/replays/nascar_poll_raw_sample.jsonl -o out/nas
 # Phase 4: Start the real-time timing engine with auto-scheduler
 mstint engine serve --db data/mstint.db --throttle-ms 300
 
-# Run tests and linter
+# Phase 5: Start the Next.js Live Timing UI (in web/)
+cd web && npm run dev
+
+# Run backend & frontend checks
 pytest
 ruff check src tests
+cd web && npm test && npm run typecheck && npm run build
 ```
 
 Docs:
@@ -76,3 +92,6 @@ Docs:
 - [docs/phase-2-replay-engine.md](docs/phase-2-replay-engine.md)
 - [docs/phase-3-series-adapters.md](docs/phase-3-series-adapters.md)
 - [docs/phase-4-realtime-engine.md](docs/phase-4-realtime-engine.md)
+- [docs/phase-5-timing-ui.md](docs/phase-5-timing-ui.md)
+- [docs/phase-6-scaling-hub.md](docs/phase-6-scaling-hub.md)
+- [docs/phase-7-deploy-ops.md](docs/phase-7-deploy-ops.md)
