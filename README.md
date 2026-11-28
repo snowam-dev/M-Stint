@@ -26,8 +26,12 @@ M-Stint follows a Hub-and-Spoke Pub/Sub architecture so upstream timing feeds ar
   - Interruptible async `ReplayEngine` supporting `1x`, `5x`, `20x` speed, `pause`/`resume`, `seek`, and `loop`
   - FastAPI + WebSocket Mock Feed Server (`/api/live/{series_id}`, `/ws/live/{series_id}?mode=snapshot|delta|raw`, `/api/replay/control`)
   - Synthetic sample replay generator & CLI commands (`mstint replay info|generate-sample|run|serve`)
-- **Phase 3 — Series Adapters & Normalizers** *(Next)*
-- **Phase 4 — FastAPI + WebSocket Delta Engine**
+- **Phase 3 — Series Adapters & Normalizers** *(Complete)*
+  - `SeriesAdapter` & `PollingAdapter` base infrastructure (`ETag` / `304` caching, rate-limit enforcement, raw recording hook)
+  - Exponential-backoff reconnection (`BackoffPolicy`, `AdapterHealthTracker`) and SignalR `.z` decompression + recursive `deep_merge_patch`
+  - **Formula 1 SignalR Adapter** (`F1Adapter`) and **NASCAR JSON Polling Adapter** (`NASCARAdapter`) with adapter registry
+  - Offline raw-to-snapshot CLI normalization (`mstint replay normalize`) and raw `.jsonl` fixtures
+- **Phase 4 — FastAPI + WebSocket Delta Engine** *(Next)*
 - **Phase 5 — Next.js + Tailwind + Zustand Timing UI**
 - **Phase 6 & 7 — Multi-Series Hub & Operations**
 
@@ -51,6 +55,10 @@ mstint replay info fixtures/replays/f1_monaco_sample.jsonl
 mstint replay run fixtures/replays/f1_monaco_sample.jsonl --speed 5
 mstint replay serve fixtures/replays/f1_monaco_sample.jsonl --speed 5 --loop
 
+# Phase 3: Offline raw-to-snapshot normalization via series adapters
+mstint replay normalize fixtures/replays/f1_signalr_raw_sample.jsonl -o out/f1_norm.jsonl
+mstint replay normalize fixtures/replays/nascar_poll_raw_sample.jsonl -o out/nascar_norm.jsonl
+
 # Run tests and linter
 pytest
 ruff check src tests
@@ -59,3 +67,4 @@ ruff check src tests
 Docs:
 - [docs/phase-1-unified-schema.md](docs/phase-1-unified-schema.md)
 - [docs/phase-2-replay-engine.md](docs/phase-2-replay-engine.md)
+- [docs/phase-3-series-adapters.md](docs/phase-3-series-adapters.md)

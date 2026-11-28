@@ -10,9 +10,12 @@ from pathlib import Path
 import uvicorn
 from pydantic import ValidationError
 
+from mstint.adapters import create_adapter
+from mstint.engine import SQLiteScheduleRepository, create_engine_app
 from mstint.replay import (
     ReplayEngine,
     ReplayRecordKind,
+    SessionRecorder,
     create_replay_app,
     generate_sample_replay,
     load_replay_records,
@@ -198,6 +201,67 @@ def _cmd_replay_serve(
     return 0
 
 
+async def _normalize_raw_recording(input_path: str, output_path: str) -> int:
+    records = load_replay_records(input_path, validate_snapshots=False)
+    if not records:
+        print(f"No records found in {input_path}", file=sys.stderr)
+        return 1
+
+    series_id = records[0].series_id
+    adapter = create_adapter(series_id)
+    count = 0
+
+    with SessionRecorder(
+        output_path,
+        series_id=series_id,
+        session_id=records[0].session_id,
+    ) as recorder:
+        for record in records:
+            if record.kind == ReplayRecordKind.RAW:
+                snapshot = await adapter.normalize(record.payload)
+                recorder.record_snapshot(
+                    snapshot,
+                    recorded_at_ms=record.recorded_at_ms,
+                    source=record.source,
+                )
+            else:
+                snapshot = record.to_snapshot(mark_replay_health=False)
+                recorder.record_snapshot(
+                    snapshot,
+                    recorded_at_ms=record.recorded_at_ms,
+                    source=record.source,
+                )
+            count += 1
+
+    print(f"Normalized {count} {series_id.value} records -> {output_path}")
+    return 0
+
+
+def _cmd_replay_normalize(input_path: str, output_path: str) -> int:
+    return asyncio.run(_normalize_raw_recording(input_path, output_path))
+
+
+def _cmd_engine_serve(
+    *,
+    db_path: str,
+    host: str,
+    port: int,
+    throttle_ms: int,
+    scheduler_interval_sec: float,
+) -> int:
+    repo = SQLiteScheduleRepository(db_path)
+    app = create_engine_app(
+        repository=repo,
+        throttle_ms=throttle_ms,
+        scheduler_interval_sec=scheduler_interval_sec,
+    )
+    try:
+        uvicorn.run(app, host=host, port=port)
+    finally:
+        repo.close()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mstint", description="M-Stint timing platform CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -254,6 +318,39 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional cap on inter-frame wait time in seconds",
     )
 
+    norm_p = replay_sub.add_parser(
+        "normalize",
+        help="Run a raw JSONL recording offline through a Phase 3 SeriesAdapter",
+    )
+    norm_p.add_argument("file", help="Input .jsonl recording containing RAW or SNAPSHOT records")
+    norm_p.add_argument("--output", "-o", required=True, help="Output normalized .jsonl file")
+
+    engine_p = subparsers.add_parser("engine", help="Run the Phase 4 real-time timing backend")
+    engine_sub = engine_p.add_subparsers(dest="engine_command", required=True)
+    eng_serve_p = engine_sub.add_parser(
+        "serve",
+        help="Start FastAPI + WebSocket delta server with session auto-scheduler",
+    )
+    eng_serve_p.add_argument(
+        "--db",
+        default="data/mstint.db",
+        help="SQLite calendar database path (or ':memory:')",
+    )
+    eng_serve_p.add_argument("--host", default="127.0.0.1", help="Bind host")
+    eng_serve_p.add_argument("--port", type=int, default=8000, help="Bind port")
+    eng_serve_p.add_argument(
+        "--throttle-ms",
+        type=int,
+        default=300,
+        help="WebSocket delta coalescing window in milliseconds (250-500ms recommended)",
+    )
+    eng_serve_p.add_argument(
+        "--scheduler-interval-sec",
+        type=float,
+        default=30.0,
+        help="Auto-scheduler check interval in seconds",
+    )
+
     return parser
 
 
@@ -284,4 +381,6 @@ def main(argv: list[str] | None = None) -> int:
                 paused=args.paused,
                 max_sleep_sec=args.max_sleep_sec,
             )
+        if args.replay_command == "normalize":
+            return _cmd_replay_normalize(args.file, args.output)
     return 1
