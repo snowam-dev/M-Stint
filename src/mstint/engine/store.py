@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator, Mapping
 from typing import Any, Protocol
@@ -74,10 +75,8 @@ class InMemoryStateStore(TimingStateStore):
         for queue in list(queues):
             if queue.full():
                 # Drop oldest buffered frame for slow local subscribers rather than blocking.
-                try:
+                with contextlib.suppress(asyncio.QueueEmpty):
                     queue.get_nowait()
-                except asyncio.QueueEmpty:
-                    pass
             queue.put_nowait(envelope_json)
 
     async def subscribe(

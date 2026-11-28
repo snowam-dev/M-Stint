@@ -8,7 +8,7 @@ import json
 import sqlite3
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +22,7 @@ from mstint.schema.models import SchemaModel
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class ScheduledSession(SchemaModel):
@@ -43,8 +43,8 @@ class ScheduledSession(SchemaModel):
 
     @model_validator(mode="after")
     def _validate_window(self) -> ScheduledSession:
-        self.starts_at = self.starts_at.astimezone(timezone.utc)
-        self.ends_at = self.ends_at.astimezone(timezone.utc)
+        self.starts_at = self.starts_at.astimezone(UTC)
+        self.ends_at = self.ends_at.astimezone(UTC)
         if self.ends_at <= self.starts_at:
             raise ValueError("ends_at must be strictly after starts_at")
         return self
@@ -60,7 +60,7 @@ class ScheduledSession(SchemaModel):
         """Return True when the adapter should be running at `now`."""
         if not self.enabled:
             return False
-        utc_now = now.astimezone(timezone.utc)
+        utc_now = now.astimezone(UTC)
         start_win, end_win = self.activation_window()
         return start_win <= utc_now <= end_win
 
@@ -316,7 +316,7 @@ class SessionScheduler:
 
     async def reconcile_once(self, now: datetime | None = None) -> ScheduleReconcileResult:
         """Start adapters inside their [-15m, +30m] window and stop expired ones."""
-        eval_time = (now or self._clock()).astimezone(timezone.utc)
+        eval_time = (now or self._clock()).astimezone(UTC)
         sessions = self.repository.list_sessions(only_enabled=False)
         desired_by_id = {
             sess.session_id: sess
