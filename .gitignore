@@ -20,6 +20,7 @@ out/
 .env
 .env.local
 *.jsonl
+!fixtures/replays/*.jsonl
 logs/
 .DS_Store
 Thumbs.db

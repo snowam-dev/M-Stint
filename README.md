@@ -21,13 +21,17 @@ M-Stint follows a Hub-and-Spoke Pub/Sub architecture so upstream timing feeds ar
   - Covers lap races (`CIRCUIT_LAP`), endurance timed races (`CIRCUIT_TIMED`), stage/overtime races (`CIRCUIT_STAGE`), and point-to-point rally stages (`RALLY_STAGE`)
   - Auto-exported JSON Schema (`schemas/live_timing_snapshot.v1.schema.json`) and TypeScript definitions (`packages/types/src/timing.ts`)
   - Validated reference snapshots for all 7 target series in `fixtures/snapshots/`
-- **Phase 2 — Race Replay Engine** *(Next)*
-- **Phase 3 — Series Adapters & Normalizers**
+- **Phase 2 — Race Replay Engine** *(Complete)*
+  - Append-safe JSONL `SessionRecorder` supporting both `SNAPSHOT` and `RAW` upstream recordings
+  - Interruptible async `ReplayEngine` supporting `1x`, `5x`, `20x` speed, `pause`/`resume`, `seek`, and `loop`
+  - FastAPI + WebSocket Mock Feed Server (`/api/live/{series_id}`, `/ws/live/{series_id}?mode=snapshot|delta|raw`, `/api/replay/control`)
+  - Synthetic sample replay generator & CLI commands (`mstint replay info|generate-sample|run|serve`)
+- **Phase 3 — Series Adapters & Normalizers** *(Next)*
 - **Phase 4 — FastAPI + WebSocket Delta Engine**
 - **Phase 5 — Next.js + Tailwind + Zustand Timing UI**
 - **Phase 6 & 7 — Multi-Series Hub & Operations**
 
-## Quickstart (Phase 1)
+## Quickstart
 
 ```powershell
 # Create & activate virtual environment
@@ -37,18 +41,21 @@ python -m venv .venv
 # Install package and dev dependencies
 pip install -e ".[dev]"
 
-# Export JSON Schema + TypeScript types from the Python schema
+# Phase 1: Schema export, snapshot validation, and terminal tower inspect
 mstint export-schema
-
-# Validate all 7 sample series snapshots
 mstint validate fixtures/snapshots
-
-# Inspect any snapshot as a terminal timing tower
 mstint inspect fixtures/snapshots/wec_lemans_race.json
+
+# Phase 2: Race replay inspection, terminal playback, and mock WebSocket feed server
+mstint replay info fixtures/replays/f1_monaco_sample.jsonl
+mstint replay run fixtures/replays/f1_monaco_sample.jsonl --speed 5
+mstint replay serve fixtures/replays/f1_monaco_sample.jsonl --speed 5 --loop
 
 # Run tests and linter
 pytest
 ruff check src tests
 ```
 
-See [docs/phase-1-unified-schema.md](docs/phase-1-unified-schema.md) for the full Phase 1 schema design specification.
+Docs:
+- [docs/phase-1-unified-schema.md](docs/phase-1-unified-schema.md)
+- [docs/phase-2-replay-engine.md](docs/phase-2-replay-engine.md)
