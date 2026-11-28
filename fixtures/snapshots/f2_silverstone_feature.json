@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "f2",
+  "eventId": "2026-f2-silverstone",
+  "eventName": "FIA Formula 2 Silverstone Round",
+  "venue": {
+    "name": "Silverstone Circuit",
+    "countryCode": "GB",
+    "city": "Silverstone",
+    "lengthMeters": 5891,
+    "surface": "ASPHALT"
+  },
+  "timestampMs": 1783249200000,
+  "sequence": 1904,
+  "session": {
+    "sessionId": "2026-f2-silverstone-feature",
+    "name": "Feature Race",
+    "type": "RACE",
+    "timingFormat": "CIRCUIT_LAP",
+    "status": "GREEN",
+    "timeRemainingMs": 1500000,
+    "elapsedMs": 2100000,
+    "currentLap": 18,
+    "totalLaps": 29,
+    "stage": null,
+    "overallBestLapMs": 101842,
+    "overallBestSectorsMs": [30110, 41205, 30527]
+  },
+  "weather": {
+    "airTempC": 19.2,
+    "trackTempC": 27.5,
+    "humidityPct": 68.0,
+    "windSpeedKph": 21.4,
+    "windDirectionDeg": 240,
+    "rainfall": false,
+    "condition": "DRY"
+  },
+  "competitors": [
+    {
+      "id": "car-1",
+      "entryNumber": "1",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "arvid-lindblad",
+          "name": "Arvid Lindblad",
+          "shortName": "LIN",
+          "countryCode": "GB",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Arvid Lindblad",
+      "teamName": "Campos Racing",
+      "teamColor": "#FF6A00",
+      "manufacturer": "Dallara",
+      "vehicleClass": "F2",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 2,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 18,
+      "lastLapMs": 102310,
+      "bestLapMs": 101842,
+      "totalTimeMs": 2092140,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 30110, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 2, "label": "S2", "timeMs": 41450, "isCumulative": false, "status": "PERSONAL_BEST" },
+        { "index": 3, "label": "S3", "timeMs": 30750, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 1,
+        "lastStopDurationMs": 27400,
+        "totalPitTimeMs": 27400,
+        "lastStopLap": 9
+      },
+      "tyres": {
+        "compound": "PRIME",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 9,
+        "isNew": true
+      },
+      "speedTrapKph": 302.6,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "f2",
+        "trackLimitsWarnings": 1,
+        "mandatoryPitDone": true
+      }
+    },
+    {
+      "id": "car-7",
+      "entryNumber": "7",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "luke-browning",
+          "name": "Luke Browning",
+          "shortName": "BRO",
+          "countryCode": "GB",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Luke Browning",
+      "teamName": "Hitech TGR",
+      "teamColor": "#1F2937",
+      "manufacturer": "Dallara",
+      "vehicleClass": "F2",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 1,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 2914,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 2914,
+        "lapsDown": null
+      },
+      "lapsCompleted": 18,
+      "lastLapMs": 102612,
+      "bestLapMs": 102104,
+      "totalTimeMs": 2095054,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 30290, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "S2", "timeMs": 41205, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 3, "label": "S3", "timeMs": 31117, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 0,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "OPTION",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 18,
+        "isNew": false
+      },
+      "speedTrapKph": 300.9,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "f2",
+        "trackLimitsWarnings": 2,
+        "mandatoryPitDone": false
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-f2-4",
+      "timestampMs": 1783249120000,
+      "category": "INFO",
+      "severity": "INFO",
+      "message": "DRS ENABLED",
+      "lap": 3,
+      "sector": null,
+      "entryNumbers": []
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "fia-feeder-signalr",
+    "lastUpstreamMessageMs": 1783249199700,
+    "upstreamLatencyMs": 300,
+    "errorMessage": null
+  }
+}

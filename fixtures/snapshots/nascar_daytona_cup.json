@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "nascar",
+  "eventId": "2026-nascar-daytona-500",
+  "eventName": "Daytona 500",
+  "venue": {
+    "name": "Daytona International Speedway",
+    "countryCode": "US",
+    "city": "Daytona Beach",
+    "lengthMeters": 4023,
+    "surface": "OVAL"
+  },
+  "timestampMs": 1771185600000,
+  "sequence": 5510,
+  "session": {
+    "sessionId": "2026-nascar-daytona-500-race",
+    "name": "Daytona 500 - Race",
+    "type": "RACE",
+    "timingFormat": "CIRCUIT_STAGE",
+    "status": "CAUTION",
+    "timeRemainingMs": null,
+    "elapsedMs": 7420000,
+    "currentLap": 130,
+    "totalLaps": 200,
+    "stage": {
+      "number": 2,
+      "name": "Stage 2",
+      "totalStages": 3,
+      "endLap": 130,
+      "distanceMeters": null,
+      "isOvertime": false,
+      "isPowerStage": false
+    },
+    "overallBestLapMs": 44812,
+    "overallBestSectorsMs": []
+  },
+  "weather": {
+    "airTempC": 22.8,
+    "trackTempC": 33.9,
+    "humidityPct": 58.0,
+    "windSpeedKph": 19.3,
+    "windDirectionDeg": 110,
+    "rainfall": false,
+    "condition": "DRY"
+  },
+  "competitors": [
+    {
+      "id": "car-24",
+      "entryNumber": "24",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "william-byron",
+          "name": "William Byron",
+          "shortName": "BYR",
+          "countryCode": "US",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "William Byron",
+      "teamName": "Hendrick Motorsports",
+      "teamColor": "#FACC15",
+      "manufacturer": "Chevrolet",
+      "vehicleClass": "CUP",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 8,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 130,
+      "lastLapMs": 45410,
+      "bestLapMs": 44812,
+      "totalTimeMs": 7418200,
+      "penaltyTimeMs": 0,
+      "sectors": [],
+      "pit": {
+        "inPit": false,
+        "stops": 3,
+        "lastStopDurationMs": 11920,
+        "totalPitTimeMs": 37410,
+        "lastStopLap": 102
+      },
+      "tyres": {
+        "compound": "SLICK",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 28,
+        "isNew": false
+      },
+      "speedTrapKph": 318.97,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "nascar",
+        "lapsLed": 24,
+        "timesLed": 4,
+        "stage1Points": 6,
+        "stage2Points": 10,
+        "freePassEligible": false,
+        "playoffContender": true
+      }
+    },
+    {
+      "id": "car-22",
+      "entryNumber": "22",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "joey-logano",
+          "name": "Joey Logano",
+          "shortName": "LOG",
+          "countryCode": "US",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Joey Logano",
+      "teamName": "Team Penske",
+      "teamColor": "#DC2626",
+      "manufacturer": "Ford",
+      "vehicleClass": "CUP",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 1,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 118,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 118,
+        "lapsDown": null
+      },
+      "lapsCompleted": 130,
+      "lastLapMs": 45495,
+      "bestLapMs": 44890,
+      "totalTimeMs": 7418318,
+      "penaltyTimeMs": 0,
+      "sectors": [],
+      "pit": {
+        "inPit": false,
+        "stops": 3,
+        "lastStopDurationMs": 12150,
+        "totalPitTimeMs": 38100,
+        "lastStopLap": 103
+      },
+      "tyres": {
+        "compound": "SLICK",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 27,
+        "isNew": false
+      },
+      "speedTrapKph": 317.85,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "nascar",
+        "lapsLed": 41,
+        "timesLed": 6,
+        "stage1Points": 10,
+        "stage2Points": 9,
+        "freePassEligible": false,
+        "playoffContender": true
+      }
+    },
+    {
+      "id": "car-11",
+      "entryNumber": "11",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "denny-hamlin",
+          "name": "Denny Hamlin",
+          "shortName": "HAM",
+          "countryCode": "US",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Denny Hamlin",
+      "teamName": "Joe Gibbs Racing",
+      "teamColor": "#7C3AED",
+      "manufacturer": "Toyota",
+      "vehicleClass": "CUP",
+      "position": 3,
+      "classPosition": 3,
+      "gridPosition": 14,
+      "status": "IN_PIT",
+      "gapToLeader": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 1
+      },
+      "interval": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 1
+      },
+      "lapsCompleted": 129,
+      "lastLapMs": 48910,
+      "bestLapMs": 45010,
+      "totalTimeMs": 7419500,
+      "penaltyTimeMs": 0,
+      "sectors": [],
+      "pit": {
+        "inPit": true,
+        "stops": 4,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 49900,
+        "lastStopLap": 130
+      },
+      "tyres": {
+        "compound": "SLICK",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 0,
+        "isNew": true
+      },
+      "speedTrapKph": 314.6,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "nascar",
+        "lapsLed": 7,
+        "timesLed": 2,
+        "stage1Points": 3,
+        "stage2Points": 0,
+        "freePassEligible": true,
+        "playoffContender": true
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-nascar-7",
+      "timestampMs": 1771185595000,
+      "category": "CAUTION",
+      "severity": "YELLOW",
+      "message": "CAUTION - END OF STAGE 2 (LAP 130)",
+      "lap": 130,
+      "sector": null,
+      "entryNumbers": []
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "nascar-live-poll",
+    "lastUpstreamMessageMs": 1771185598200,
+    "upstreamLatencyMs": 1800,
+    "errorMessage": null
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "f3",
+  "eventId": "2026-f3-spa",
+  "eventName": "FIA Formula 3 Spa-Francorchamps Round",
+  "venue": {
+    "name": "Circuit de Spa-Francorchamps",
+    "countryCode": "BE",
+    "city": "Stavelot",
+    "lengthMeters": 7004,
+    "surface": "ASPHALT"
+  },
+  "timestampMs": 1785056400000,
+  "sequence": 980,
+  "session": {
+    "sessionId": "2026-f3-spa-sprint",
+    "name": "Sprint Race",
+    "type": "SPRINT",
+    "timingFormat": "CIRCUIT_LAP",
+    "status": "VSC",
+    "timeRemainingMs": 960000,
+    "elapsedMs": 1440000,
+    "currentLap": 9,
+    "totalLaps": 12,
+    "stage": null,
+    "overallBestLapMs": 127410,
+    "overallBestSectorsMs": [36890, 57420, 33100]
+  },
+  "weather": {
+    "airTempC": 16.5,
+    "trackTempC": 21.0,
+    "humidityPct": 82.0,
+    "windSpeedKph": 14.0,
+    "windDirectionDeg": 290,
+    "rainfall": true,
+    "condition": "DAMP"
+  },
+  "competitors": [
+    {
+      "id": "car-10",
+      "entryNumber": "10",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "rafael-camara",
+          "name": "Rafael Camara",
+          "shortName": "CAM",
+          "countryCode": "BR",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Rafael Camara",
+      "teamName": "TRIDENT",
+      "teamColor": "#1E40AF",
+      "manufacturer": "Dallara",
+      "vehicleClass": "F3",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 5,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 9,
+      "lastLapMs": 128105,
+      "bestLapMs": 127410,
+      "totalTimeMs": 1412300,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 36890, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 2, "label": "S2", "timeMs": 57910, "isCumulative": false, "status": "SLOWER" },
+        { "index": 3, "label": "S3", "timeMs": 33305, "isCumulative": false, "status": "PERSONAL_BEST" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 0,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "WET",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 9,
+        "isNew": true
+      },
+      "speedTrapKph": 268.5,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "f3",
+        "trackLimitsWarnings": 0
+      }
+    },
+    {
+      "id": "car-3",
+      "entryNumber": "3",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "nikola-tsolov",
+          "name": "Nikola Tsolov",
+          "shortName": "TSO",
+          "countryCode": "BG",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Nikola Tsolov",
+      "teamName": "Campos Racing",
+      "teamColor": "#EA580C",
+      "manufacturer": "Dallara",
+      "vehicleClass": "F3",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 3,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 864,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 864,
+        "lapsDown": null
+      },
+      "lapsCompleted": 9,
+      "lastLapMs": 128390,
+      "bestLapMs": 127702,
+      "totalTimeMs": 1413164,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 37110, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "S2", "timeMs": 57420, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 3, "label": "S3", "timeMs": 33860, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 0,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "WET",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 9,
+        "isNew": true
+      },
+      "speedTrapKph": 270.1,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "f3",
+        "trackLimitsWarnings": 3
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-f3-11",
+      "timestampMs": 1785056389000,
+      "category": "SAFETY_CAR",
+      "severity": "SAFETY",
+      "message": "VIRTUAL SAFETY CAR DEPLOYED - CAR STOPPED AT TURN 14",
+      "lap": 9,
+      "sector": 3,
+      "entryNumbers": []
+    },
+    {
+      "id": "rc-f3-10",
+      "timestampMs": 1785056301000,
+      "category": "TRACK_LIMITS",
+      "severity": "WARNING",
+      "message": "BLACK AND WHITE FLAG FOR CAR 3 (TSO) - TRACK LIMITS",
+      "lap": 8,
+      "sector": 2,
+      "entryNumbers": ["3"]
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "fia-feeder-signalr",
+    "lastUpstreamMessageMs": 1785056399600,
+    "upstreamLatencyMs": 400,
+    "errorMessage": null
+  }
+}

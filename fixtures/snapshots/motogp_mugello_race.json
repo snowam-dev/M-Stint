@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "motogp",
+  "eventId": "2026-motogp-mugello",
+  "eventName": "Gran Premio d'Italia Brembo",
+  "venue": {
+    "name": "Autodromo Internazionale del Mugello",
+    "countryCode": "IT",
+    "city": "Scarperia e San Piero",
+    "lengthMeters": 5245,
+    "surface": "ASPHALT"
+  },
+  "timestampMs": 1780833600000,
+  "sequence": 6420,
+  "session": {
+    "sessionId": "2026-motogp-mugello-race",
+    "name": "Grand Prix Race",
+    "type": "RACE",
+    "timingFormat": "CIRCUIT_LAP",
+    "status": "GREEN",
+    "timeRemainingMs": 1080000,
+    "elapsedMs": 1462000,
+    "currentLap": 14,
+    "totalLaps": 23,
+    "stage": null,
+    "overallBestLapMs": 105432,
+    "overallBestSectorsMs": [26310, 22410, 29890, 26822]
+  },
+  "weather": {
+    "airTempC": 27.8,
+    "trackTempC": 46.2,
+    "humidityPct": 39.0,
+    "windSpeedKph": 8.5,
+    "windDirectionDeg": 180,
+    "rainfall": false,
+    "condition": "DRY"
+  },
+  "competitors": [
+    {
+      "id": "bike-93",
+      "entryNumber": "93",
+      "competitorType": "MOTORCYCLE",
+      "drivers": [
+        {
+          "id": "marc-marquez",
+          "name": "Marc Marquez",
+          "shortName": "MMQ",
+          "countryCode": "ES",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Marc Marquez",
+      "teamName": "Ducati Lenovo Team",
+      "teamColor": "#CC0000",
+      "manufacturer": "Ducati",
+      "vehicleClass": "MOTOGP",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 1,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 14,
+      "lastLapMs": 105612,
+      "bestLapMs": 105432,
+      "totalTimeMs": 1461180,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "T1", "timeMs": 26310, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 2, "label": "T2", "timeMs": 22510, "isCumulative": false, "status": "PERSONAL_BEST" },
+        { "index": 3, "label": "T3", "timeMs": 29890, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 4, "label": "T4", "timeMs": 26902, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 0,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "MEDIUM",
+        "frontCompound": "HARD",
+        "rearCompound": "MEDIUM",
+        "ageLaps": 14,
+        "isNew": true
+      },
+      "speedTrapKph": 361.4,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "motogp",
+        "longLapPenaltiesPending": 0,
+        "longLapPenaltiesServed": 0,
+        "engineMap": "MAP-A",
+        "holeshotActive": false
+      }
+    },
+    {
+      "id": "bike-63",
+      "entryNumber": "63",
+      "competitorType": "MOTORCYCLE",
+      "drivers": [
+        {
+          "id": "francesco-bagnaia",
+          "name": "Francesco Bagnaia",
+          "shortName": "BAG",
+          "countryCode": "IT",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Francesco Bagnaia",
+      "teamName": "Ducati Lenovo Team",
+      "teamColor": "#CC0000",
+      "manufacturer": "Ducati",
+      "vehicleClass": "MOTOGP",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 2,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 412,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 412,
+        "lapsDown": null
+      },
+      "lapsCompleted": 14,
+      "lastLapMs": 105740,
+      "bestLapMs": 105501,
+      "totalTimeMs": 1461592,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "T1", "timeMs": 26420, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "T2", "timeMs": 22410, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 3, "label": "T3", "timeMs": 30088, "isCumulative": false, "status": "SLOWER" },
+        { "index": 4, "label": "T4", "timeMs": 26822, "isCumulative": false, "status": "OVERALL_BEST" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 0,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "MEDIUM",
+        "frontCompound": "MEDIUM",
+        "rearCompound": "MEDIUM",
+        "ageLaps": 14,
+        "isNew": true
+      },
+      "speedTrapKph": 359.8,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "motogp",
+        "longLapPenaltiesPending": 1,
+        "longLapPenaltiesServed": 0,
+        "engineMap": "MAP-B",
+        "holeshotActive": false
+      }
+    },
+    {
+      "id": "bike-20",
+      "entryNumber": "20",
+      "competitorType": "MOTORCYCLE",
+      "drivers": [
+        {
+          "id": "fabio-quartararo",
+          "name": "Fabio Quartararo",
+          "shortName": "QUA",
+          "countryCode": "FR",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Fabio Quartararo",
+      "teamName": "Monster Energy Yamaha MotoGP",
+      "teamColor": "#1D4ED8",
+      "manufacturer": "Yamaha",
+      "vehicleClass": "MOTOGP",
+      "position": 3,
+      "classPosition": 3,
+      "gridPosition": 4,
+      "status": "CRASHED",
+      "gapToLeader": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 4
+      },
+      "interval": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 4
+      },
+      "lapsCompleted": 10,
+      "lastLapMs": 106410,
+      "bestLapMs": 106020,
+      "totalTimeMs": 1072400,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "T1", "timeMs": 26610, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "T2", "timeMs": 22740, "isCumulative": false, "status": "SLOWER" },
+        { "index": 3, "label": "T3", "timeMs": null, "isCumulative": false, "status": "NONE" },
+        { "index": 4, "label": "T4", "timeMs": null, "isCumulative": false, "status": "NONE" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 0,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "SOFT",
+        "frontCompound": "MEDIUM",
+        "rearCompound": "SOFT",
+        "ageLaps": 10,
+        "isNew": false
+      },
+      "speedTrapKph": 348.2,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "motogp",
+        "longLapPenaltiesPending": 0,
+        "longLapPenaltiesServed": 0,
+        "engineMap": null,
+        "holeshotActive": null
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-mgp-9",
+      "timestampMs": 1780833585000,
+      "category": "PENALTY",
+      "severity": "PENALTY",
+      "message": "RIDER #63 (BAG) - LONG LAP PENALTY FOR SHORTCUT AT TURN 15",
+      "lap": 14,
+      "sector": 4,
+      "entryNumbers": ["63"]
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "dorna-motogp-ws",
+    "lastUpstreamMessageMs": 1780833599800,
+    "upstreamLatencyMs": 200,
+    "errorMessage": null
+  }
+}

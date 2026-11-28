@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "wec",
+  "eventId": "2026-wec-le-mans",
+  "eventName": "24 Hours of Le Mans",
+  "venue": {
+    "name": "Circuit de la Sarthe",
+    "countryCode": "FR",
+    "city": "Le Mans",
+    "lengthMeters": 13626,
+    "surface": "MIXED"
+  },
+  "timestampMs": 1781376000000,
+  "sequence": 28411,
+  "session": {
+    "sessionId": "2026-wec-le-mans-race",
+    "name": "24 Hours of Le Mans - Race",
+    "type": "RACE",
+    "timingFormat": "CIRCUIT_TIMED",
+    "status": "FCY",
+    "timeRemainingMs": 45210000,
+    "elapsedMs": 41190000,
+    "currentLap": 142,
+    "totalLaps": null,
+    "stage": null,
+    "overallBestLapMs": 206910,
+    "overallBestSectorsMs": [32100, 79400, 95410]
+  },
+  "weather": {
+    "airTempC": 17.8,
+    "trackTempC": 22.1,
+    "humidityPct": 71.0,
+    "windSpeedKph": 6.4,
+    "windDirectionDeg": 210,
+    "rainfall": false,
+    "condition": "DRY"
+  },
+  "competitors": [
+    {
+      "id": "car-51",
+      "entryNumber": "51",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "alessandro-pier-guidi",
+          "name": "Alessandro Pier Guidi",
+          "shortName": "PIE",
+          "countryCode": "IT",
+          "role": "CREW_MEMBER",
+          "isActive": true,
+          "rating": "PLATINUM"
+        },
+        {
+          "id": "james-calado",
+          "name": "James Calado",
+          "shortName": "CAL",
+          "countryCode": "GB",
+          "role": "CREW_MEMBER",
+          "isActive": false,
+          "rating": "PLATINUM"
+        },
+        {
+          "id": "antonio-giovinazzi",
+          "name": "Antonio Giovinazzi",
+          "shortName": "GIO",
+          "countryCode": "IT",
+          "role": "CREW_MEMBER",
+          "isActive": false,
+          "rating": "PLATINUM"
+        }
+      ],
+      "activeDriverName": "Alessandro Pier Guidi",
+      "teamName": "Ferrari AF Corse",
+      "teamColor": "#E8002D",
+      "manufacturer": "Ferrari",
+      "vehicleClass": "HYPERCAR",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 3,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 142,
+      "lastLapMs": 208452,
+      "bestLapMs": 206910,
+      "totalTimeMs": 41182000,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 32100, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 2, "label": "S2", "timeMs": 79400, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 3, "label": "S3", "timeMs": 96952, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 12,
+        "lastStopDurationMs": 58300,
+        "totalPitTimeMs": 712400,
+        "lastStopLap": 135
+      },
+      "tyres": {
+        "compound": "MEDIUM",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 7,
+        "isNew": false
+      },
+      "speedTrapKph": 338.4,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "wec",
+        "virtualEnergyPct": 44.8,
+        "driverStintTimeMs": 4230000,
+        "categoryHomologation": "LMH"
+      }
+    },
+    {
+      "id": "car-6",
+      "entryNumber": "6",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "kevin-estre",
+          "name": "Kevin Estre",
+          "shortName": "EST",
+          "countryCode": "FR",
+          "role": "CREW_MEMBER",
+          "isActive": true,
+          "rating": "PLATINUM"
+        },
+        {
+          "id": "laurens-vanthoor",
+          "name": "Laurens Vanthoor",
+          "shortName": "VAN",
+          "countryCode": "BE",
+          "role": "CREW_MEMBER",
+          "isActive": false,
+          "rating": "PLATINUM"
+        },
+        {
+          "id": "matt-campbell",
+          "name": "Matt Campbell",
+          "shortName": "CAM",
+          "countryCode": "AU",
+          "role": "CREW_MEMBER",
+          "isActive": false,
+          "rating": "PLATINUM"
+        }
+      ],
+      "activeDriverName": "Kevin Estre",
+      "teamName": "Porsche Penske Motorsport",
+      "teamColor": "#D4AF37",
+      "manufacturer": "Porsche",
+      "vehicleClass": "HYPERCAR",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 1,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 11420,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 11420,
+        "lapsDown": null
+      },
+      "lapsCompleted": 142,
+      "lastLapMs": 208910,
+      "bestLapMs": 207145,
+      "totalTimeMs": 41193420,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 32290, "isCumulative": false, "status": "PERSONAL_BEST" },
+        { "index": 2, "label": "S2", "timeMs": 79810, "isCumulative": false, "status": "SLOWER" },
+        { "index": 3, "label": "S3", "timeMs": 96810, "isCumulative": false, "status": "PERSONAL_BEST" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 12,
+        "lastStopDurationMs": 57900,
+        "totalPitTimeMs": 709200,
+        "lastStopLap": 134
+      },
+      "tyres": {
+        "compound": "SOFT",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 8,
+        "isNew": false
+      },
+      "speedTrapKph": 335.9,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "wec",
+        "virtualEnergyPct": 39.2,
+        "driverStintTimeMs": 3910000,
+        "categoryHomologation": "LMDh"
+      }
+    },
+    {
+      "id": "car-92",
+      "entryNumber": "92",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "richard-lietz",
+          "name": "Richard Lietz",
+          "shortName": "LIE",
+          "countryCode": "AT",
+          "role": "CREW_MEMBER",
+          "isActive": true,
+          "rating": "PLATINUM"
+        },
+        {
+          "id": "ryan-hardwick",
+          "name": "Ryan Hardwick",
+          "shortName": "HAR",
+          "countryCode": "US",
+          "role": "CREW_MEMBER",
+          "isActive": false,
+          "rating": "BRONZE"
+        },
+        {
+          "id": "riccardo-pera",
+          "name": "Riccardo Pera",
+          "shortName": "PER",
+          "countryCode": "IT",
+          "role": "CREW_MEMBER",
+          "isActive": false,
+          "rating": "SILVER"
+        }
+      ],
+      "activeDriverName": "Richard Lietz",
+      "teamName": "Manthey 1st Phorm",
+      "teamColor": "#16A34A",
+      "manufacturer": "Porsche",
+      "vehicleClass": "LMGT3",
+      "position": 3,
+      "classPosition": 1,
+      "gridPosition": 41,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 12
+      },
+      "interval": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 12
+      },
+      "lapsCompleted": 130,
+      "lastLapMs": 236810,
+      "bestLapMs": 235190,
+      "totalTimeMs": 41188900,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 36910, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "S2", "timeMs": 90400, "isCumulative": false, "status": "PERSONAL_BEST" },
+        { "index": 3, "label": "S3", "timeMs": 109500, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 10,
+        "lastStopDurationMs": 62100,
+        "totalPitTimeMs": 645000,
+        "lastStopLap": 124
+      },
+      "tyres": {
+        "compound": "MEDIUM",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 6,
+        "isNew": false
+      },
+      "speedTrapKph": 295.4,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "wec",
+        "virtualEnergyPct": 61.5,
+        "driverStintTimeMs": 2840000,
+        "categoryHomologation": "LMGT3"
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-wec-88",
+      "timestampMs": 1781375980000,
+      "category": "FLAG",
+      "severity": "YELLOW",
+      "message": "FULL COURSE YELLOW DEPLOYED - DEBRIS AT MULSANNE CORNER",
+      "lap": 142,
+      "sector": 2,
+      "entryNumbers": []
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "alkamel-wec",
+    "lastUpstreamMessageMs": 1781375999500,
+    "upstreamLatencyMs": 500,
+    "errorMessage": null
+  }
+}

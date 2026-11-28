@@ -1,0 +1,307 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "wrc",
+  "eventId": "2026-wrc-finland",
+  "eventName": "Secto Rally Finland",
+  "venue": {
+    "name": "Jyvaskyla Gravel Stages",
+    "countryCode": "FI",
+    "city": "Jyvaskyla",
+    "lengthMeters": 32980,
+    "surface": "GRAVEL"
+  },
+  "timestampMs": 1785492000000,
+  "sequence": 732,
+  "session": {
+    "sessionId": "2026-wrc-finland-ss4",
+    "name": "SS4 Ouninpohja 1",
+    "type": "STAGE",
+    "timingFormat": "RALLY_STAGE",
+    "status": "GREEN",
+    "timeRemainingMs": null,
+    "elapsedMs": 1940000,
+    "currentLap": null,
+    "totalLaps": null,
+    "stage": {
+      "number": 4,
+      "name": "Ouninpohja 1",
+      "totalStages": 20,
+      "endLap": null,
+      "distanceMeters": 32980,
+      "isOvertime": false,
+      "isPowerStage": false
+    },
+    "overallBestLapMs": 904210,
+    "overallBestSectorsMs": [211400, 442800, 678100, 904210]
+  },
+  "weather": {
+    "airTempC": 18.0,
+    "trackTempC": null,
+    "humidityPct": 65.0,
+    "windSpeedKph": 11.2,
+    "windDirectionDeg": 195,
+    "rainfall": false,
+    "condition": "DRY"
+  },
+  "competitors": [
+    {
+      "id": "crew-69",
+      "entryNumber": "69",
+      "competitorType": "RALLY_CREW",
+      "drivers": [
+        {
+          "id": "kalle-rovanpera",
+          "name": "Kalle Rovanpera",
+          "shortName": "ROV",
+          "countryCode": "FI",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": "P1"
+        },
+        {
+          "id": "jonne-halttunen",
+          "name": "Jonne Halttunen",
+          "shortName": "HAL",
+          "countryCode": "FI",
+          "role": "CODRIVER",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Kalle Rovanpera",
+      "teamName": "Toyota GAZOO Racing WRT",
+      "teamColor": "#EB0A1E",
+      "manufacturer": "Toyota",
+      "vehicleClass": "RALLY1",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 2,
+      "status": "STAGE_FINISHED",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 4,
+      "lastLapMs": 904210,
+      "bestLapMs": 904210,
+      "totalTimeMs": 3184920,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "Split 1", "timeMs": 211400, "isCumulative": true, "status": "OVERALL_BEST" },
+        { "index": 2, "label": "Split 2", "timeMs": 442800, "isCumulative": true, "status": "OVERALL_BEST" },
+        { "index": 3, "label": "Split 3", "timeMs": 678100, "isCumulative": true, "status": "OVERALL_BEST" },
+        { "index": 4, "label": "Finish", "timeMs": 904210, "isCumulative": true, "status": "OVERALL_BEST" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": null,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "GRAVEL_SOFT",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": null,
+        "isNew": true
+      },
+      "speedTrapKph": 198.4,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "wrc",
+        "rallyOverallTimeMs": 3184920,
+        "rallyGapToLeaderMs": 0,
+        "stageTimeMs": 904210,
+        "stagePosition": 1,
+        "superRally": false,
+        "roadPosition": 2
+      }
+    },
+    {
+      "id": "crew-11",
+      "entryNumber": "11",
+      "competitorType": "RALLY_CREW",
+      "drivers": [
+        {
+          "id": "thierry-neuville",
+          "name": "Thierry Neuville",
+          "shortName": "NEU",
+          "countryCode": "BE",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": "P1"
+        },
+        {
+          "id": "martijn-wydaeghe",
+          "name": "Martijn Wydaeghe",
+          "shortName": "WYD",
+          "countryCode": "BE",
+          "role": "CODRIVER",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Thierry Neuville",
+      "teamName": "Hyundai Shell Mobis WRT",
+      "teamColor": "#002C5F",
+      "manufacturer": "Hyundai",
+      "vehicleClass": "RALLY1",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 1,
+      "status": "ON_STAGE",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 14600,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 14600,
+        "lapsDown": null
+      },
+      "lapsCompleted": 3,
+      "lastLapMs": null,
+      "bestLapMs": null,
+      "totalTimeMs": 2295310,
+      "penaltyTimeMs": 10000,
+      "sectors": [
+        { "index": 1, "label": "Split 1", "timeMs": 212900, "isCumulative": true, "status": "SLOWER" },
+        { "index": 2, "label": "Split 2", "timeMs": 445100, "isCumulative": true, "status": "SLOWER" },
+        { "index": 3, "label": "Split 3", "timeMs": null, "isCumulative": true, "status": "NONE" },
+        { "index": 4, "label": "Finish", "timeMs": null, "isCumulative": true, "status": "NONE" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": null,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "GRAVEL_HARD",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": null,
+        "isNew": false
+      },
+      "speedTrapKph": null,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "wrc",
+        "rallyOverallTimeMs": 2295310,
+        "rallyGapToLeaderMs": 14600,
+        "stageTimeMs": null,
+        "stagePosition": null,
+        "superRally": false,
+        "roadPosition": 1
+      }
+    },
+    {
+      "id": "crew-22",
+      "entryNumber": "22",
+      "competitorType": "RALLY_CREW",
+      "drivers": [
+        {
+          "id": "oliver-solberg",
+          "name": "Oliver Solberg",
+          "shortName": "SOL",
+          "countryCode": "SE",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": "P2"
+        },
+        {
+          "id": "elliott-edmondson",
+          "name": "Elliott Edmondson",
+          "shortName": "EDM",
+          "countryCode": "GB",
+          "role": "CODRIVER",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Oliver Solberg",
+      "teamName": "Printsport",
+      "teamColor": "#059669",
+      "manufacturer": "Toyota",
+      "vehicleClass": "RALLY2",
+      "position": 3,
+      "classPosition": 1,
+      "gridPosition": 11,
+      "status": "NOT_STARTED",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 82400,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 67800,
+        "lapsDown": null
+      },
+      "lapsCompleted": 3,
+      "lastLapMs": null,
+      "bestLapMs": null,
+      "totalTimeMs": 2363110,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "Split 1", "timeMs": null, "isCumulative": true, "status": "NONE" },
+        { "index": 2, "label": "Split 2", "timeMs": null, "isCumulative": true, "status": "NONE" },
+        { "index": 3, "label": "Split 3", "timeMs": null, "isCumulative": true, "status": "NONE" },
+        { "index": 4, "label": "Finish", "timeMs": null, "isCumulative": true, "status": "NONE" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 0,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": null,
+        "lastStopLap": null
+      },
+      "tyres": {
+        "compound": "GRAVEL_SOFT",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": null,
+        "isNew": true
+      },
+      "speedTrapKph": null,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "wrc",
+        "rallyOverallTimeMs": 2363110,
+        "rallyGapToLeaderMs": 82400,
+        "stageTimeMs": null,
+        "stagePosition": null,
+        "superRally": false,
+        "roadPosition": 11
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-wrc-2",
+      "timestampMs": 1785491700000,
+      "category": "PENALTY",
+      "severity": "PENALTY",
+      "message": "CAR #11 (NEU/WYD) - 10 SECOND PENALTY FOR LATE CHECK-IN AT TC3",
+      "lap": null,
+      "sector": null,
+      "entryNumbers": ["11"]
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "wrc-live-timing",
+    "lastUpstreamMessageMs": 1785491998900,
+    "upstreamLatencyMs": 1100,
+    "errorMessage": null
+  }
+}

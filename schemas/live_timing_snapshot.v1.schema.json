@@ -1,0 +1,1689 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m-stint.dev/schemas/live_timing_snapshot.v1.schema.json",
+  "$defs": {
+    "AdapterConnectionStatus": {
+      "description": "Health state of the upstream feed adapter producing snapshots.",
+      "enum": [
+        "CONNECTED",
+        "DEGRADED",
+        "RECONNECTING",
+        "DISCONNECTED",
+        "REPLAY"
+      ],
+      "title": "AdapterConnectionStatus",
+      "type": "string"
+    },
+    "CompetitorEntry": {
+      "additionalProperties": false,
+      "description": "Normalized leaderboard row for a single car, motorcycle, or rally crew.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "entryNumber": {
+          "minLength": 1,
+          "title": "Entrynumber",
+          "type": "string"
+        },
+        "competitorType": {
+          "$ref": "#/$defs/CompetitorType"
+        },
+        "drivers": {
+          "items": {
+            "$ref": "#/$defs/DriverInfo"
+          },
+          "minItems": 1,
+          "title": "Drivers",
+          "type": "array"
+        },
+        "activeDriverName": {
+          "minLength": 1,
+          "title": "Activedrivername",
+          "type": "string"
+        },
+        "teamName": {
+          "minLength": 1,
+          "title": "Teamname",
+          "type": "string"
+        },
+        "teamColor": {
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "title": "Teamcolor",
+          "type": "string"
+        },
+        "manufacturer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manufacturer"
+        },
+        "vehicleClass": {
+          "minLength": 1,
+          "title": "Vehicleclass",
+          "type": "string"
+        },
+        "position": {
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "classPosition": {
+          "minimum": 1,
+          "title": "Classposition",
+          "type": "integer"
+        },
+        "gridPosition": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gridposition"
+        },
+        "status": {
+          "$ref": "#/$defs/CompetitorStatus"
+        },
+        "gapToLeader": {
+          "$ref": "#/$defs/GapValue"
+        },
+        "interval": {
+          "$ref": "#/$defs/GapValue"
+        },
+        "lapsCompleted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Lapscompleted",
+          "type": "integer"
+        },
+        "lastLapMs": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lastlapms"
+        },
+        "bestLapMs": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bestlapms"
+        },
+        "totalTimeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totaltimems"
+        },
+        "penaltyTimeMs": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Penaltytimems",
+          "type": "integer"
+        },
+        "sectors": {
+          "items": {
+            "$ref": "#/$defs/SegmentTime"
+          },
+          "title": "Sectors",
+          "type": "array"
+        },
+        "pit": {
+          "$ref": "#/$defs/PitInfo"
+        },
+        "tyres": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TyreStintInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "speedTrapKph": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speedtrapkph"
+        },
+        "telemetry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CompetitorTelemetry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "seriesExtra": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "f1": "#/$defs/F1Extra",
+                  "f2": "#/$defs/F2Extra",
+                  "f3": "#/$defs/F3Extra",
+                  "motogp": "#/$defs/MotoGPExtra",
+                  "nascar": "#/$defs/NASCARExtra",
+                  "wec": "#/$defs/WECExtra",
+                  "wrc": "#/$defs/WRCExtra"
+                },
+                "propertyName": "series"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/F1Extra"
+                },
+                {
+                  "$ref": "#/$defs/F2Extra"
+                },
+                {
+                  "$ref": "#/$defs/F3Extra"
+                },
+                {
+                  "$ref": "#/$defs/MotoGPExtra"
+                },
+                {
+                  "$ref": "#/$defs/WECExtra"
+                },
+                {
+                  "$ref": "#/$defs/WRCExtra"
+                },
+                {
+                  "$ref": "#/$defs/NASCARExtra"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seriesextra"
+        }
+      },
+      "required": [
+        "id",
+        "entryNumber",
+        "competitorType",
+        "drivers",
+        "activeDriverName",
+        "teamName",
+        "teamColor",
+        "vehicleClass",
+        "position",
+        "classPosition",
+        "status",
+        "gapToLeader",
+        "interval"
+      ],
+      "title": "CompetitorEntry",
+      "type": "object"
+    },
+    "CompetitorStatus": {
+      "description": "Current running status of an entry.",
+      "enum": [
+        "RUNNING",
+        "IN_PIT",
+        "PIT_OUT",
+        "GARAGE",
+        "ON_STAGE",
+        "STAGE_FINISHED",
+        "NOT_STARTED",
+        "FINISHED",
+        "DNF",
+        "DNS",
+        "DSQ",
+        "CRASHED"
+      ],
+      "title": "CompetitorStatus",
+      "type": "string"
+    },
+    "CompetitorTelemetry": {
+      "additionalProperties": false,
+      "description": "Optional high-frequency live telemetry and track coordinates (metric units).",
+      "properties": {
+        "speedKph": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speedkph"
+        },
+        "gear": {
+          "anyOf": [
+            {
+              "maximum": 9,
+              "minimum": -1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gear"
+        },
+        "rpm": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rpm"
+        },
+        "throttlePct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Throttlepct"
+        },
+        "brakePct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brakepct"
+        },
+        "drsActive": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drsactive"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X"
+        },
+        "y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Y"
+        },
+        "z": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Z"
+        }
+      },
+      "title": "CompetitorTelemetry",
+      "type": "object"
+    },
+    "CompetitorType": {
+      "description": "Vehicle or crew category for an entry.",
+      "enum": [
+        "CAR",
+        "MOTORCYCLE",
+        "RALLY_CREW"
+      ],
+      "title": "CompetitorType",
+      "type": "string"
+    },
+    "DriverInfo": {
+      "additionalProperties": false,
+      "description": "Individual driver, rider, or co-driver assigned to an entry.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "shortName": {
+          "pattern": "^[A-Z0-9]{2,4}$",
+          "title": "Shortname",
+          "type": "string"
+        },
+        "countryCode": {
+          "pattern": "^[A-Z]{2,3}$",
+          "title": "Countrycode",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/DriverRole",
+          "default": "PRIMARY"
+        },
+        "isActive": {
+          "default": true,
+          "title": "Isactive",
+          "type": "boolean"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rating"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "shortName",
+        "countryCode"
+      ],
+      "title": "DriverInfo",
+      "type": "object"
+    },
+    "DriverRole": {
+      "description": "Role of a competitor crew member.",
+      "enum": [
+        "PRIMARY",
+        "CREW_MEMBER",
+        "CODRIVER"
+      ],
+      "title": "DriverRole",
+      "type": "string"
+    },
+    "F1Extra": {
+      "additionalProperties": false,
+      "description": "Formula 1-specific competitor metadata.",
+      "properties": {
+        "trackLimitsWarnings": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Tracklimitswarnings",
+          "type": "integer"
+        },
+        "series": {
+          "const": "f1",
+          "default": "f1",
+          "title": "Series",
+          "type": "string"
+        },
+        "drsEnabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Drsenabled"
+        },
+        "batteryPct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Batterypct"
+        }
+      },
+      "title": "F1Extra",
+      "type": "object"
+    },
+    "F2Extra": {
+      "additionalProperties": false,
+      "description": "Formula 2-specific competitor metadata.",
+      "properties": {
+        "trackLimitsWarnings": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Tracklimitswarnings",
+          "type": "integer"
+        },
+        "series": {
+          "const": "f2",
+          "default": "f2",
+          "title": "Series",
+          "type": "string"
+        },
+        "mandatoryPitDone": {
+          "default": false,
+          "title": "Mandatorypitdone",
+          "type": "boolean"
+        }
+      },
+      "title": "F2Extra",
+      "type": "object"
+    },
+    "F3Extra": {
+      "additionalProperties": false,
+      "description": "Formula 3-specific competitor metadata.",
+      "properties": {
+        "trackLimitsWarnings": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Tracklimitswarnings",
+          "type": "integer"
+        },
+        "series": {
+          "const": "f3",
+          "default": "f3",
+          "title": "Series",
+          "type": "string"
+        }
+      },
+      "title": "F3Extra",
+      "type": "object"
+    },
+    "FeedHealth": {
+      "additionalProperties": false,
+      "description": "Adapter connectivity and upstream latency diagnostics.",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/AdapterConnectionStatus"
+        },
+        "adapterName": {
+          "minLength": 1,
+          "title": "Adaptername",
+          "type": "string"
+        },
+        "lastUpstreamMessageMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lastupstreammessagems"
+        },
+        "upstreamLatencyMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upstreamlatencyms"
+        },
+        "errorMessage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Errormessage"
+        }
+      },
+      "required": [
+        "status",
+        "adapterName"
+      ],
+      "title": "FeedHealth",
+      "type": "object"
+    },
+    "FlagSeverity": {
+      "description": "Severity level for race control messages.",
+      "enum": [
+        "INFO",
+        "WARNING",
+        "YELLOW",
+        "SAFETY",
+        "RED",
+        "PENALTY"
+      ],
+      "title": "FlagSeverity",
+      "type": "string"
+    },
+    "GapType": {
+      "description": "Representation mode for leader gaps and car-ahead intervals.",
+      "enum": [
+        "LEADER",
+        "TIME",
+        "LAPS",
+        "NONE"
+      ],
+      "title": "GapType",
+      "type": "string"
+    },
+    "GapValue": {
+      "additionalProperties": false,
+      "description": "Structured gap to leader or car ahead (time in ms or laps down).",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/GapType"
+        },
+        "timeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timems"
+        },
+        "lapsDown": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lapsdown"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "GapValue",
+      "type": "object"
+    },
+    "MotoGPExtra": {
+      "additionalProperties": false,
+      "description": "MotoGP-specific rider and motorcycle metadata.",
+      "properties": {
+        "series": {
+          "const": "motogp",
+          "default": "motogp",
+          "title": "Series",
+          "type": "string"
+        },
+        "longLapPenaltiesPending": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Longlappenaltiespending",
+          "type": "integer"
+        },
+        "longLapPenaltiesServed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Longlappenaltiesserved",
+          "type": "integer"
+        },
+        "engineMap": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enginemap"
+        },
+        "holeshotActive": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Holeshotactive"
+        }
+      },
+      "title": "MotoGPExtra",
+      "type": "object"
+    },
+    "NASCARExtra": {
+      "additionalProperties": false,
+      "description": "NASCAR stage racing and playoff metadata.",
+      "properties": {
+        "series": {
+          "const": "nascar",
+          "default": "nascar",
+          "title": "Series",
+          "type": "string"
+        },
+        "lapsLed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Lapsled",
+          "type": "integer"
+        },
+        "timesLed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Timesled",
+          "type": "integer"
+        },
+        "stage1Points": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stage1Points",
+          "type": "integer"
+        },
+        "stage2Points": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stage2Points",
+          "type": "integer"
+        },
+        "freePassEligible": {
+          "default": false,
+          "title": "Freepasseligible",
+          "type": "boolean"
+        },
+        "playoffContender": {
+          "default": false,
+          "title": "Playoffcontender",
+          "type": "boolean"
+        }
+      },
+      "title": "NASCARExtra",
+      "type": "object"
+    },
+    "PitInfo": {
+      "additionalProperties": false,
+      "description": "Pit lane status and stop counters.",
+      "properties": {
+        "inPit": {
+          "default": false,
+          "title": "Inpit",
+          "type": "boolean"
+        },
+        "stops": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Stops",
+          "type": "integer"
+        },
+        "lastStopDurationMs": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Laststopdurationms"
+        },
+        "totalPitTimeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totalpittimems"
+        },
+        "lastStopLap": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Laststoplap"
+        }
+      },
+      "title": "PitInfo",
+      "type": "object"
+    },
+    "RaceControlMessage": {
+      "additionalProperties": false,
+      "description": "Normalized race control, steward penalty, or safety intervention notice.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "timestampMs": {
+          "minimum": 0,
+          "title": "Timestampms",
+          "type": "integer"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/FlagSeverity",
+          "default": "INFO"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "lap": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lap"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sector"
+        },
+        "entryNumbers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Entrynumbers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "timestampMs",
+        "category",
+        "message"
+      ],
+      "title": "RaceControlMessage",
+      "type": "object"
+    },
+    "SegmentStatus": {
+      "description": "Color-coded performance classification for a lap sector or rally split.",
+      "enum": [
+        "NONE",
+        "OVERALL_BEST",
+        "PERSONAL_BEST",
+        "SLOWER",
+        "INVALID"
+      ],
+      "title": "SegmentStatus",
+      "type": "string"
+    },
+    "SegmentTime": {
+      "additionalProperties": false,
+      "description": "Individual sector or rally split time with performance status.",
+      "properties": {
+        "index": {
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "timeMs": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timems"
+        },
+        "isCumulative": {
+          "default": false,
+          "title": "Iscumulative",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/SegmentStatus",
+          "default": "NONE"
+        }
+      },
+      "required": [
+        "index",
+        "label"
+      ],
+      "title": "SegmentTime",
+      "type": "object"
+    },
+    "SeriesId": {
+      "description": "Supported motorsport championship identifiers.",
+      "enum": [
+        "f1",
+        "f2",
+        "f3",
+        "motogp",
+        "wec",
+        "wrc",
+        "nascar"
+      ],
+      "title": "SeriesId",
+      "type": "string"
+    },
+    "SessionState": {
+      "additionalProperties": false,
+      "description": "Current state and timing progress of the active motorsport session.",
+      "properties": {
+        "sessionId": {
+          "minLength": 1,
+          "title": "Sessionid",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/SessionType"
+        },
+        "timingFormat": {
+          "$ref": "#/$defs/TimingFormat"
+        },
+        "status": {
+          "$ref": "#/$defs/TrackStatus"
+        },
+        "timeRemainingMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeremainingms"
+        },
+        "elapsedMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsedms"
+        },
+        "currentLap": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currentlap"
+        },
+        "totalLaps": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totallaps"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StageInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "overallBestLapMs": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Overallbestlapms"
+        },
+        "overallBestSectorsMs": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Overallbestsectorsms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sessionId",
+        "name",
+        "type",
+        "timingFormat",
+        "status"
+      ],
+      "title": "SessionState",
+      "type": "object"
+    },
+    "SessionType": {
+      "description": "High-level type of a timed motorsport session.",
+      "enum": [
+        "PRACTICE",
+        "QUALIFYING",
+        "SPRINT_QUALIFYING",
+        "SPRINT",
+        "WARMUP",
+        "RACE",
+        "STAGE"
+      ],
+      "title": "SessionType",
+      "type": "string"
+    },
+    "StageInfo": {
+      "additionalProperties": false,
+      "description": "Stage metadata for NASCAR stage races and WRC special stages.",
+      "properties": {
+        "number": {
+          "minimum": 1,
+          "title": "Number",
+          "type": "integer"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "totalStages": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totalstages"
+        },
+        "endLap": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endlap"
+        },
+        "distanceMeters": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distancemeters"
+        },
+        "isOvertime": {
+          "default": false,
+          "title": "Isovertime",
+          "type": "boolean"
+        },
+        "isPowerStage": {
+          "default": false,
+          "title": "Ispowerstage",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "number",
+        "name"
+      ],
+      "title": "StageInfo",
+      "type": "object"
+    },
+    "SurfaceType": {
+      "description": "Primary racing surface of the venue or stage.",
+      "enum": [
+        "ASPHALT",
+        "STREET",
+        "OVAL",
+        "GRAVEL",
+        "SNOW_ICE",
+        "MIXED"
+      ],
+      "title": "SurfaceType",
+      "type": "string"
+    },
+    "TimingFormat": {
+      "description": "Timing progression model governing a session.",
+      "enum": [
+        "CIRCUIT_LAP",
+        "CIRCUIT_TIMED",
+        "CIRCUIT_STAGE",
+        "RALLY_STAGE"
+      ],
+      "title": "TimingFormat",
+      "type": "string"
+    },
+    "TrackStatus": {
+      "description": "Normalized track or stage control status across all series.",
+      "enum": [
+        "SCHEDULED",
+        "GREEN",
+        "YELLOW",
+        "CAUTION",
+        "FCY",
+        "SLOW_ZONE",
+        "VSC",
+        "SC",
+        "RED",
+        "CHECKERED",
+        "FINISHED",
+        "SUSPENDED"
+      ],
+      "title": "TrackStatus",
+      "type": "string"
+    },
+    "TyreCompound": {
+      "description": "Standardized tyre compound names across circuit and rally championships.",
+      "enum": [
+        "SOFT",
+        "MEDIUM",
+        "HARD",
+        "PRIME",
+        "OPTION",
+        "SUPERSOFT",
+        "INTERMEDIATE",
+        "WET",
+        "GRAVEL_SOFT",
+        "GRAVEL_HARD",
+        "TARMAC_SOFT",
+        "TARMAC_HARD",
+        "SNOW",
+        "SLICK",
+        "UNKNOWN"
+      ],
+      "title": "TyreCompound",
+      "type": "string"
+    },
+    "TyreStintInfo": {
+      "additionalProperties": false,
+      "description": "Current tyre compound(s) and stint age; supports separate MotoGP front/rear compounds.",
+      "properties": {
+        "compound": {
+          "$ref": "#/$defs/TyreCompound",
+          "default": "UNKNOWN"
+        },
+        "frontCompound": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TyreCompound"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rearCompound": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TyreCompound"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ageLaps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agelaps"
+        },
+        "isNew": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Isnew"
+        }
+      },
+      "title": "TyreStintInfo",
+      "type": "object"
+    },
+    "VenueInfo": {
+      "additionalProperties": false,
+      "description": "Circuit, oval, or rally event venue metadata.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "countryCode": {
+          "pattern": "^[A-Z]{2,3}$",
+          "title": "Countrycode",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        },
+        "lengthMeters": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lengthmeters"
+        },
+        "surface": {
+          "$ref": "#/$defs/SurfaceType",
+          "default": "ASPHALT"
+        }
+      },
+      "required": [
+        "name",
+        "countryCode"
+      ],
+      "title": "VenueInfo",
+      "type": "object"
+    },
+    "WECExtra": {
+      "additionalProperties": false,
+      "description": "FIA WEC endurance-specific car and stint metadata.",
+      "properties": {
+        "series": {
+          "const": "wec",
+          "default": "wec",
+          "title": "Series",
+          "type": "string"
+        },
+        "virtualEnergyPct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Virtualenergypct"
+        },
+        "driverStintTimeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driverstinttimems"
+        },
+        "categoryHomologation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Categoryhomologation"
+        }
+      },
+      "title": "WECExtra",
+      "type": "object"
+    },
+    "WRCExtra": {
+      "additionalProperties": false,
+      "description": "WRC rally stage and cumulative rally classification metadata.",
+      "properties": {
+        "series": {
+          "const": "wrc",
+          "default": "wrc",
+          "title": "Series",
+          "type": "string"
+        },
+        "rallyOverallTimeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rallyoveralltimems"
+        },
+        "rallyGapToLeaderMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rallygaptoleaderms"
+        },
+        "stageTimeMs": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stagetimems"
+        },
+        "stagePosition": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stageposition"
+        },
+        "superRally": {
+          "default": false,
+          "title": "Superrally",
+          "type": "boolean"
+        },
+        "roadPosition": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Roadposition"
+        }
+      },
+      "title": "WRCExtra",
+      "type": "object"
+    },
+    "WeatherState": {
+      "additionalProperties": false,
+      "description": "Normalized meteorological conditions in metric units.",
+      "properties": {
+        "airTempC": {
+          "anyOf": [
+            {
+              "maximum": 70.0,
+              "minimum": -50.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Airtempc"
+        },
+        "trackTempC": {
+          "anyOf": [
+            {
+              "maximum": 90.0,
+              "minimum": -50.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tracktempc"
+        },
+        "humidityPct": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Humiditypct"
+        },
+        "windSpeedKph": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Windspeedkph"
+        },
+        "windDirectionDeg": {
+          "anyOf": [
+            {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Winddirectiondeg"
+        },
+        "rainfall": {
+          "default": false,
+          "title": "Rainfall",
+          "type": "boolean"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Condition"
+        }
+      },
+      "title": "WeatherState",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Canonical multi-series live timing state published to Redis and WebSocket clients.",
+  "properties": {
+    "schemaVersion": {
+      "default": "1.0.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "seriesId": {
+      "$ref": "#/$defs/SeriesId"
+    },
+    "eventId": {
+      "minLength": 1,
+      "title": "Eventid",
+      "type": "string"
+    },
+    "eventName": {
+      "minLength": 1,
+      "title": "Eventname",
+      "type": "string"
+    },
+    "venue": {
+      "$ref": "#/$defs/VenueInfo"
+    },
+    "timestampMs": {
+      "minimum": 0,
+      "title": "Timestampms",
+      "type": "integer"
+    },
+    "sequence": {
+      "minimum": 0,
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "session": {
+      "$ref": "#/$defs/SessionState"
+    },
+    "weather": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WeatherState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "competitors": {
+      "items": {
+        "$ref": "#/$defs/CompetitorEntry"
+      },
+      "title": "Competitors",
+      "type": "array"
+    },
+    "raceControl": {
+      "items": {
+        "$ref": "#/$defs/RaceControlMessage"
+      },
+      "title": "Racecontrol",
+      "type": "array"
+    },
+    "feedHealth": {
+      "$ref": "#/$defs/FeedHealth"
+    }
+  },
+  "required": [
+    "seriesId",
+    "eventId",
+    "eventName",
+    "venue",
+    "timestampMs",
+    "sequence",
+    "session",
+    "feedHealth"
+  ],
+  "title": "LiveTimingSnapshot",
+  "type": "object"
+}

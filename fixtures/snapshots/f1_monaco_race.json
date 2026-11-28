@@ -1,0 +1,347 @@
+{
+  "schemaVersion": "1.0.0",
+  "seriesId": "f1",
+  "eventId": "2026-f1-monaco",
+  "eventName": "Formula 1 Grand Prix de Monaco",
+  "venue": {
+    "name": "Circuit de Monaco",
+    "countryCode": "MC",
+    "city": "Monte Carlo",
+    "lengthMeters": 3337,
+    "surface": "STREET"
+  },
+  "timestampMs": 1779628800000,
+  "sequence": 4128,
+  "session": {
+    "sessionId": "2026-f1-monaco-race",
+    "name": "Race",
+    "type": "RACE",
+    "timingFormat": "CIRCUIT_LAP",
+    "status": "GREEN",
+    "timeRemainingMs": 2640000,
+    "elapsedMs": 4560000,
+    "currentLap": 54,
+    "totalLaps": 78,
+    "stage": null,
+    "overallBestLapMs": 74165,
+    "overallBestSectorsMs": [19120, 34410, 20635]
+  },
+  "weather": {
+    "airTempC": 23.4,
+    "trackTempC": 41.8,
+    "humidityPct": 54.0,
+    "windSpeedKph": 9.2,
+    "windDirectionDeg": 145,
+    "rainfall": false,
+    "condition": "DRY"
+  },
+  "competitors": [
+    {
+      "id": "car-16",
+      "entryNumber": "16",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "charles-leclerc",
+          "name": "Charles Leclerc",
+          "shortName": "LEC",
+          "countryCode": "MC",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Charles Leclerc",
+      "teamName": "Scuderia Ferrari",
+      "teamColor": "#E8002D",
+      "manufacturer": "Ferrari",
+      "vehicleClass": "F1",
+      "position": 1,
+      "classPosition": 1,
+      "gridPosition": 1,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "LEADER",
+        "timeMs": null,
+        "lapsDown": null
+      },
+      "lapsCompleted": 54,
+      "lastLapMs": 74910,
+      "bestLapMs": 74320,
+      "totalTimeMs": 4551200,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 19240, "isCumulative": false, "status": "PERSONAL_BEST" },
+        { "index": 2, "label": "S2", "timeMs": 34510, "isCumulative": false, "status": "SLOWER" },
+        { "index": 3, "label": "S3", "timeMs": 21160, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 1,
+        "lastStopDurationMs": 22410,
+        "totalPitTimeMs": 22410,
+        "lastStopLap": 28
+      },
+      "tyres": {
+        "compound": "HARD",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 26,
+        "isNew": false
+      },
+      "speedTrapKph": 288.4,
+      "telemetry": {
+        "speedKph": 264.0,
+        "gear": 7,
+        "rpm": 11420,
+        "throttlePct": 100.0,
+        "brakePct": 0.0,
+        "drsActive": false,
+        "x": 1124.5,
+        "y": -430.2,
+        "z": 12.1
+      },
+      "seriesExtra": {
+        "series": "f1",
+        "trackLimitsWarnings": 0,
+        "drsEnabled": false,
+        "batteryPct": 78.5
+      }
+    },
+    {
+      "id": "car-81",
+      "entryNumber": "81",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "oscar-piastri",
+          "name": "Oscar Piastri",
+          "shortName": "PIA",
+          "countryCode": "AU",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Oscar Piastri",
+      "teamName": "McLaren Formula 1 Team",
+      "teamColor": "#FF8000",
+      "manufacturer": "McLaren",
+      "vehicleClass": "F1",
+      "position": 2,
+      "classPosition": 2,
+      "gridPosition": 2,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 1482,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 1482,
+        "lapsDown": null
+      },
+      "lapsCompleted": 54,
+      "lastLapMs": 74585,
+      "bestLapMs": 74165,
+      "totalTimeMs": 4552682,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 19120, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 2, "label": "S2", "timeMs": 34410, "isCumulative": false, "status": "OVERALL_BEST" },
+        { "index": 3, "label": "S3", "timeMs": 21055, "isCumulative": false, "status": "PERSONAL_BEST" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 1,
+        "lastStopDurationMs": 22190,
+        "totalPitTimeMs": 22190,
+        "lastStopLap": 27
+      },
+      "tyres": {
+        "compound": "HARD",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 27,
+        "isNew": true
+      },
+      "speedTrapKph": 291.2,
+      "telemetry": {
+        "speedKph": 271.5,
+        "gear": 7,
+        "rpm": 11680,
+        "throttlePct": 100.0,
+        "brakePct": 0.0,
+        "drsActive": true,
+        "x": 1088.1,
+        "y": -445.0,
+        "z": 11.9
+      },
+      "seriesExtra": {
+        "series": "f1",
+        "trackLimitsWarnings": 1,
+        "drsEnabled": true,
+        "batteryPct": 62.0
+      }
+    },
+    {
+      "id": "car-4",
+      "entryNumber": "4",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "lando-norris",
+          "name": "Lando Norris",
+          "shortName": "NOR",
+          "countryCode": "GB",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Lando Norris",
+      "teamName": "McLaren Formula 1 Team",
+      "teamColor": "#FF8000",
+      "manufacturer": "McLaren",
+      "vehicleClass": "F1",
+      "position": 3,
+      "classPosition": 3,
+      "gridPosition": 4,
+      "status": "IN_PIT",
+      "gapToLeader": {
+        "type": "TIME",
+        "timeMs": 24110,
+        "lapsDown": null
+      },
+      "interval": {
+        "type": "TIME",
+        "timeMs": 22628,
+        "lapsDown": null
+      },
+      "lapsCompleted": 54,
+      "lastLapMs": 76890,
+      "bestLapMs": 74510,
+      "totalTimeMs": 4575310,
+      "penaltyTimeMs": 0,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 19450, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "S2", "timeMs": 34880, "isCumulative": false, "status": "SLOWER" },
+        { "index": 3, "label": "S3", "timeMs": 22560, "isCumulative": false, "status": "SLOWER" }
+      ],
+      "pit": {
+        "inPit": true,
+        "stops": 2,
+        "lastStopDurationMs": null,
+        "totalPitTimeMs": 22800,
+        "lastStopLap": 54
+      },
+      "tyres": {
+        "compound": "SOFT",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 0,
+        "isNew": true
+      },
+      "speedTrapKph": 286.0,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "f1",
+        "trackLimitsWarnings": 0,
+        "drsEnabled": false,
+        "batteryPct": 91.0
+      }
+    },
+    {
+      "id": "car-23",
+      "entryNumber": "23",
+      "competitorType": "CAR",
+      "drivers": [
+        {
+          "id": "alexander-albon",
+          "name": "Alexander Albon",
+          "shortName": "ALB",
+          "countryCode": "TH",
+          "role": "PRIMARY",
+          "isActive": true,
+          "rating": null
+        }
+      ],
+      "activeDriverName": "Alexander Albon",
+      "teamName": "Williams Racing",
+      "teamColor": "#64C4FF",
+      "manufacturer": "Williams",
+      "vehicleClass": "F1",
+      "position": 4,
+      "classPosition": 4,
+      "gridPosition": 9,
+      "status": "RUNNING",
+      "gapToLeader": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 1
+      },
+      "interval": {
+        "type": "LAPS",
+        "timeMs": null,
+        "lapsDown": 1
+      },
+      "lapsCompleted": 53,
+      "lastLapMs": 76120,
+      "bestLapMs": 75430,
+      "totalTimeMs": 4561900,
+      "penaltyTimeMs": 5000,
+      "sectors": [
+        { "index": 1, "label": "S1", "timeMs": 19680, "isCumulative": false, "status": "SLOWER" },
+        { "index": 2, "label": "S2", "timeMs": 35110, "isCumulative": false, "status": "SLOWER" },
+        { "index": 3, "label": "S3", "timeMs": null, "isCumulative": false, "status": "NONE" }
+      ],
+      "pit": {
+        "inPit": false,
+        "stops": 1,
+        "lastStopDurationMs": 23100,
+        "totalPitTimeMs": 23100,
+        "lastStopLap": 25
+      },
+      "tyres": {
+        "compound": "MEDIUM",
+        "frontCompound": null,
+        "rearCompound": null,
+        "ageLaps": 28,
+        "isNew": false
+      },
+      "speedTrapKph": 287.9,
+      "telemetry": null,
+      "seriesExtra": {
+        "series": "f1",
+        "trackLimitsWarnings": 2,
+        "drsEnabled": false,
+        "batteryPct": 54.0
+      }
+    }
+  ],
+  "raceControl": [
+    {
+      "id": "rc-14",
+      "timestampMs": 1779628750000,
+      "category": "PENALTY",
+      "severity": "PENALTY",
+      "message": "CAR 23 (ALB) - 5 SECOND TIME PENALTY - SPEEDING IN PIT LANE",
+      "lap": 52,
+      "sector": null,
+      "entryNumbers": ["23"]
+    }
+  ],
+  "feedHealth": {
+    "status": "CONNECTED",
+    "adapterName": "f1-signalr",
+    "lastUpstreamMessageMs": 1779628799850,
+    "upstreamLatencyMs": 150,
+    "errorMessage": null
+  }
+}
