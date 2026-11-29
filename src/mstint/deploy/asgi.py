@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
+from pathlib import Path
 
 import redis.asyncio as redis_async
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from mstint.engine import (
     InMemoryStateStore,
@@ -91,12 +93,30 @@ def build_repository_from_env(env: Mapping[str, str]) -> ScheduleRepository:
     return SQLiteScheduleRepository(env.get("MSTINT_DB_PATH", "data/mstint.db"))
 
 
+def mount_frontend_static(
+    app: FastAPI,
+    frontend_dir: Path | str | None = None,
+) -> bool:
+    """Serve the built Next.js static export (`web/out/`) at `/` when present."""
+    target = (
+        Path(frontend_dir)
+        if frontend_dir is not None
+        else Path(__file__).resolve().parents[3] / "web" / "out"
+    )
+    if not (target / "index.html").is_file():
+        return False
+
+    app.mount("/", StaticFiles(directory=str(target), html=True), name="mstint-web")
+    return True
+
+
 def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
     """Create the FastAPI application configured for Heroku, Docker, or local cloud hosting."""
     cfg = env if env is not None else os.environ
     mode = cfg.get("MSTINT_MODE", "engine").strip().lower()
     cors_origins = parse_cors_origins(cfg.get("MSTINT_CORS_ORIGINS"))
     admin_token = cfg.get("MSTINT_ADMIN_TOKEN") or None
+    frontend_dir = cfg.get("MSTINT_FRONTEND_DIR") or None
 
     if mode == "replay":
         speed = float(cfg.get("MSTINT_REPLAY_SPEED", "2.0"))
@@ -107,14 +127,16 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
 
         if use_multi and not explicit_file:
             engines = build_showcase_replay_engines(speed=speed, loop=loop, paused=paused)
-            return create_multi_replay_app(
+            app = create_multi_replay_app(
                 engines,
                 cors_origins=cors_origins,
                 admin_token=admin_token,
             )
+            mount_frontend_static(app, frontend_dir)
+            return app
 
         replay_file = explicit_file or "fixtures/replays/f1_monaco_sample.jsonl"
-        return create_replay_app(
+        app = create_replay_app(
             replay_file,
             speed=speed,
             loop=loop,
@@ -122,6 +144,8 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
             cors_origins=cors_origins,
             admin_token=admin_token,
         )
+        mount_frontend_static(app, frontend_dir)
+        return app
 
     store = build_state_store_from_env(cfg)
     repository = build_repository_from_env(cfg)
@@ -130,7 +154,7 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
     stall_ms = int(cfg.get("MSTINT_STALL_THRESHOLD_MS", "30000"))
     notifier = build_notifier_from_env(cfg)
 
-    return create_engine_app(
+    app = create_engine_app(
         store=store,
         repository=repository,
         throttle_ms=throttle_ms,
@@ -141,3 +165,5 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
         watchdog_stall_ms=stall_ms,
         admin_token=admin_token,
     )
+    mount_frontend_static(app, frontend_dir)
+    return app

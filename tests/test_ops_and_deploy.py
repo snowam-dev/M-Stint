@@ -383,3 +383,23 @@ def test_public_showcase_multi_replay_admin_auth_and_url_guard(tmp_path: Path) -
             json=bad_scheme,
         )
         assert rejected.status_code == 422
+
+
+def test_asgi_serves_static_frontend_alongside_api_and_ws(tmp_path: Path) -> None:
+    static_dir = tmp_path / "web_out"
+    static_dir.mkdir(parents=True)
+    (static_dir / "index.html").write_text("<html><body>M-Stint UI</body></html>", encoding="utf-8")
+
+    app = create_app(
+        {
+            "MSTINT_MODE": "replay",
+            "MSTINT_REPLAY_SPEED": "20.0",
+            "MSTINT_FRONTEND_DIR": str(static_dir),
+        }
+    )
+    with TestClient(app) as client:
+        root_resp = client.get("/")
+        assert root_resp.status_code == 200
+        assert "M-Stint UI" in root_resp.text
+        assert client.get("/health").status_code == 200
+        assert client.get("/api/hub").status_code == 200

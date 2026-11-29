@@ -87,6 +87,30 @@ export function resolveDefaultSourceMode(
   return apiUrl && apiUrl.trim().length > 0 ? "ws" : "demo";
 }
 
+export function resolveSameOriginBackend(
+  locationObj: Pick<Location, "protocol" | "origin" | "port"> | undefined,
+  apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL,
+  explicitSource: string | undefined = process.env.NEXT_PUBLIC_DEFAULT_SOURCE,
+): { backendUrl: string; sourceMode: DataSourceMode } | null {
+  if (apiUrl && apiUrl.trim().length > 0) {
+    return null;
+  }
+  if (explicitSource === "demo") {
+    return null;
+  }
+  if (
+    !locationObj ||
+    !locationObj.protocol.startsWith("http") ||
+    locationObj.port === "3000"
+  ) {
+    return null;
+  }
+  return {
+    backendUrl: locationObj.origin,
+    sourceMode: "ws",
+  };
+}
+
 function competitorShallowEqual(a: CompetitorEntry, b: CompetitorEntry): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }

@@ -6,7 +6,7 @@ import type { WsTimingEnvelope } from "@/lib/delta";
 import { buildDemoTickSnapshot, DEMO_SNAPSHOTS } from "@/lib/fixtures";
 import type { HubResponse } from "@/lib/hub";
 import { SyncDelayBuffer } from "@/lib/sync-buffer";
-import { useTimingStore } from "@/store/timing-store";
+import { resolveSameOriginBackend, useTimingStore } from "@/store/timing-store";
 
 function toWsUrl(httpBase: string, seriesId: string): string {
   const cleanBase = httpBase.replace(/\/+$/, "");
@@ -30,8 +30,23 @@ export function useLiveTimingFeed(): void {
   const setBufferedCount = useTimingStore((s) => s.setBufferedCount);
   const setHubData = useTimingStore((s) => s.setHubData);
 
+  const setBackendUrl = useTimingStore((s) => s.setBackendUrl);
+  const setSourceMode = useTimingStore((s) => s.setSourceMode);
+
   const bufferRef = useRef<SyncDelayBuffer<WsTimingEnvelope>>(new SyncDelayBuffer(0));
   const demoTickRef = useRef(0);
+
+  // Auto-connect to same-origin FastAPI backend when served together on Heroku.
+  useEffect(() => {
+    const resolved = resolveSameOriginBackend(
+      typeof window !== "undefined" ? window.location : undefined,
+    );
+    if (resolved) {
+      setBackendUrl(resolved.backendUrl);
+      setSourceMode(resolved.sourceMode);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const applyEnvelope = (env: WsTimingEnvelope) => {
     if (env.type === "snapshot") {

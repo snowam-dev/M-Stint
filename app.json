@@ -5,6 +5,9 @@
   "keywords": ["motorsport", "f1", "wec", "motogp", "wrc", "nascar", "fastapi", "websockets"],
   "buildpacks": [
     {
+      "url": "heroku/nodejs"
+    },
+    {
       "url": "heroku/python"
     }
   ],

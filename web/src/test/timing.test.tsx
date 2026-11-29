@@ -14,7 +14,11 @@ import {
 } from "@/lib/format";
 import { formatLocalSessionTime } from "@/lib/hub";
 import { SyncDelayBuffer } from "@/lib/sync-buffer";
-import { useTimingStore, resolveDefaultSourceMode } from "@/store/timing-store";
+import {
+  resolveDefaultSourceMode,
+  resolveSameOriginBackend,
+  useTimingStore,
+} from "@/store/timing-store";
 
 describe("Phase 5 & 6 timing formatters, delta, sync buffer, hub, and memoized UI", () => {
   beforeEach(() => {
@@ -221,10 +225,28 @@ describe("Phase 5 & 6 timing formatters, delta, sync buffer, hub, and memoized U
     expect(screen.getByText(/British Grand Prix/)).toBeInTheDocument();
   });
 
-  it("auto-selects Live WS when NEXT_PUBLIC_API_URL is configured for Vercel", () => {
+  it("auto-selects Live WS when NEXT_PUBLIC_API_URL is configured or hosted same-origin", () => {
     expect(resolveDefaultSourceMode(undefined, undefined)).toBe("demo");
     expect(resolveDefaultSourceMode("https://mstint-api.herokuapp.com", undefined)).toBe("ws");
     expect(resolveDefaultSourceMode("https://mstint-api.herokuapp.com", "demo")).toBe("demo");
+
+    expect(
+      resolveSameOriginBackend(
+        { protocol: "https:", origin: "https://mstint.herokuapp.com", port: "" },
+        undefined,
+        undefined,
+      ),
+    ).toEqual({
+      backendUrl: "https://mstint.herokuapp.com",
+      sourceMode: "ws",
+    });
+    expect(
+      resolveSameOriginBackend(
+        { protocol: "http:", origin: "http://localhost:3000", port: "3000" },
+        undefined,
+        undefined,
+      ),
+    ).toBeNull();
   });
 
   it("clears demo rows when switching to Live WS and toggles API URL config cleanly", () => {
