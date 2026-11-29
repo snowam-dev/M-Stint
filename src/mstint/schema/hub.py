@@ -4,11 +4,24 @@ from __future__ import annotations
 
 from collections.abc import Collection, Sequence
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from mstint.schema.enums import SeriesId
 from mstint.schema.models import LiveTimingSnapshot
 from mstint.schema.series import SERIES_CATALOG
+
+
+def resolve_repo_path(*parts: str, anchor: Path | None = None) -> Path:
+    """Resolve a repository-relative path for both editable and site-packages installs."""
+    candidates: list[Path] = [Path.cwd()]
+    base = (anchor or Path(__file__)).resolve()
+    candidates.extend(base.parents)
+    for root in candidates:
+        candidate = root.joinpath(*parts)
+        if candidate.exists():
+            return candidate
+    return Path.cwd().joinpath(*parts)
 
 
 def summarize_live_snapshot(snap: LiveTimingSnapshot) -> dict[str, Any]:

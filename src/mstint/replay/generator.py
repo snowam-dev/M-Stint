@@ -13,6 +13,7 @@ from mstint.schema.helpers import (
     compute_overall_best_sectors,
     recalculate_class_positions,
 )
+from mstint.schema.hub import resolve_repo_path
 from mstint.schema.models import (
     CompetitorEntry,
     GapType,
@@ -21,7 +22,7 @@ from mstint.schema.models import (
     RaceControlMessage,
 )
 
-DEFAULT_FIXTURES_DIR = Path(__file__).resolve().parents[3] / "fixtures" / "snapshots"
+DEFAULT_FIXTURES_DIR = resolve_repo_path("fixtures", "snapshots", anchor=Path(__file__))
 
 _FIXTURE_BY_SERIES: dict[SeriesId, str] = {
     SeriesId.F1: "f1_monaco_race.json",
@@ -40,7 +41,7 @@ def load_seed_snapshot(
     fixtures_dir: Path | None = None,
 ) -> LiveTimingSnapshot:
     """Load the reference fixture snapshot for a given series."""
-    root = fixtures_dir or DEFAULT_FIXTURES_DIR
+    root = fixtures_dir or resolve_repo_path("fixtures", "snapshots", anchor=Path(__file__))
     fixture_path = root / _FIXTURE_BY_SERIES[series_id]
     return LiveTimingSnapshot.model_validate_json(fixture_path.read_bytes())
 

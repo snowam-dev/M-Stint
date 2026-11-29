@@ -25,6 +25,7 @@ from mstint.replay import (
     create_multi_replay_app,
     create_replay_app,
 )
+from mstint.schema.hub import resolve_repo_path
 
 
 def _parse_bool(raw: str | None, *, default: bool = False) -> bool:
@@ -101,7 +102,7 @@ def mount_frontend_static(
     target = (
         Path(frontend_dir)
         if frontend_dir is not None
-        else Path(__file__).resolve().parents[3] / "web" / "out"
+        else resolve_repo_path("web", "out", anchor=Path(__file__))
     )
     if not (target / "index.html").is_file():
         return False
