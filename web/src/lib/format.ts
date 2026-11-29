@@ -131,13 +131,13 @@ export function getTrackStatusStyle(status: TrackStatus): {
     case "FINISHED":
       return {
         label: status,
-        className: "bg-slate-200/15 text-slate-100 border-slate-400/50",
+        className: "bg-[#1a1a1a] text-[#ededed] border-[#333333]",
       };
     case "SCHEDULED":
     default:
       return {
         label: status,
-        className: "bg-slate-700/30 text-slate-300 border-slate-600",
+        className: "bg-[#141414] text-[#888888] border-[#262626]",
       };
   }
 }
@@ -148,24 +148,24 @@ export function getCompetitorStatusBadge(status: CompetitorStatus): {
 } | null {
   switch (status) {
     case "IN_PIT":
-      return { label: "IN PIT", className: "bg-sky-500/20 text-sky-300 border-sky-500/50" };
+      return { label: "IN PIT", className: "bg-sky-500/15 text-sky-300 border-sky-500/40" };
     case "PIT_OUT":
-      return { label: "OUT", className: "bg-sky-500/15 text-sky-300 border-sky-500/40" };
+      return { label: "OUT", className: "bg-sky-500/10 text-sky-300 border-sky-500/35" };
     case "GARAGE":
-      return { label: "GARAGE", className: "bg-orange-500/20 text-orange-300 border-orange-500/50" };
+      return { label: "GARAGE", className: "bg-orange-500/15 text-orange-300 border-orange-500/40" };
     case "DNF":
     case "DNS":
     case "DSQ":
     case "CRASHED":
-      return { label: status, className: "bg-red-500/20 text-red-300 border-red-500/50" };
+      return { label: status, className: "bg-red-500/15 text-red-300 border-red-500/40" };
     case "ON_STAGE":
-      return { label: "ON STAGE", className: "bg-emerald-500/20 text-emerald-300 border-emerald-500/50" };
+      return { label: "ON STAGE", className: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40" };
     case "STAGE_FINISHED":
-      return { label: "STAGE FIN", className: "bg-slate-600/30 text-slate-200 border-slate-500/50" };
+      return { label: "STAGE FIN", className: "bg-[#161616] text-[#d4d4d4] border-[#2e2e2e]" };
     case "NOT_STARTED":
-      return { label: "WAIT", className: "bg-slate-700/40 text-slate-400 border-slate-600" };
+      return { label: "WAIT", className: "bg-[#141414] text-[#737373] border-[#262626]" };
     case "FINISHED":
-      return { label: "FIN", className: "bg-slate-200/15 text-slate-200 border-slate-400/50" };
+      return { label: "FIN", className: "bg-[#1a1a1a] text-[#ededed] border-[#333333]" };
     case "RUNNING":
     default:
       return null;

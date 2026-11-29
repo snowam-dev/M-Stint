@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "M-Stint | Multi-Series Live Motorsport Timing",
+  title: "M-Stint | Live Motorsport Timing",
   description:
-    "Unified real-time live timing platform for F1, F2, F3, MotoGP, WEC, WRC, and NASCAR.",
+    "Real-time motorsport telemetry dashboard and WebSocket timing tower for F1, F2, F3, MotoGP, WEC, WRC, and NASCAR.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen bg-black text-[#ededed] antialiased selection:bg-white selection:text-black">
+        {children}
+      </body>
     </html>
   );
 }

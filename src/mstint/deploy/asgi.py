@@ -18,7 +18,11 @@ from mstint.engine import (
     create_engine_app,
 )
 from mstint.ops import AlertChannelType, WebhookAlertNotifier
-from mstint.replay import create_replay_app
+from mstint.replay import (
+    build_showcase_replay_engines,
+    create_multi_replay_app,
+    create_replay_app,
+)
 
 
 def _parse_bool(raw: str | None, *, default: bool = False) -> bool:
@@ -91,17 +95,32 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
     """Create the FastAPI application configured for Heroku, Docker, or local cloud hosting."""
     cfg = env if env is not None else os.environ
     mode = cfg.get("MSTINT_MODE", "engine").strip().lower()
+    cors_origins = parse_cors_origins(cfg.get("MSTINT_CORS_ORIGINS"))
+    admin_token = cfg.get("MSTINT_ADMIN_TOKEN") or None
 
     if mode == "replay":
-        replay_file = cfg.get("MSTINT_REPLAY_FILE", "fixtures/replays/f1_monaco_sample.jsonl")
         speed = float(cfg.get("MSTINT_REPLAY_SPEED", "2.0"))
         loop = _parse_bool(cfg.get("MSTINT_REPLAY_LOOP"), default=True)
         paused = _parse_bool(cfg.get("MSTINT_REPLAY_PAUSED"), default=False)
+        explicit_file = (cfg.get("MSTINT_REPLAY_FILE") or "").strip()
+        use_multi = _parse_bool(cfg.get("MSTINT_REPLAY_MULTI"), default=not explicit_file)
+
+        if use_multi and not explicit_file:
+            engines = build_showcase_replay_engines(speed=speed, loop=loop, paused=paused)
+            return create_multi_replay_app(
+                engines,
+                cors_origins=cors_origins,
+                admin_token=admin_token,
+            )
+
+        replay_file = explicit_file or "fixtures/replays/f1_monaco_sample.jsonl"
         return create_replay_app(
             replay_file,
             speed=speed,
             loop=loop,
             paused=paused,
+            cors_origins=cors_origins,
+            admin_token=admin_token,
         )
 
     store = build_state_store_from_env(cfg)
@@ -109,7 +128,6 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
     throttle_ms = int(cfg.get("MSTINT_THROTTLE_MS", "300"))
     scheduler_interval = float(cfg.get("MSTINT_SCHEDULER_INTERVAL_SEC", "30.0"))
     stall_ms = int(cfg.get("MSTINT_STALL_THRESHOLD_MS", "30000"))
-    cors_origins = parse_cors_origins(cfg.get("MSTINT_CORS_ORIGINS"))
     notifier = build_notifier_from_env(cfg)
 
     return create_engine_app(
@@ -121,4 +139,5 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
         cors_origins=cors_origins,
         alert_notifier=notifier,
         watchdog_stall_ms=stall_ms,
+        admin_token=admin_token,
     )

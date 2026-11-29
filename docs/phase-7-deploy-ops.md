@@ -35,14 +35,14 @@ heroku addons:create heroku-postgresql:essential-0 -a mstint-api
 heroku addons:create heroku-redis:mini -a mstint-api
 
 # 3. Configure environment variables
-# Start in 'replay' mode to test live WebSockets immediately against Vercel,
-# then switch MSTINT_MODE=engine when scheduling live races!
+# Default MSTINT_MODE=replay streams all 7 championships + /api/hub over live WebSockets 24/7!
+# Always set MSTINT_ADMIN_TOKEN in public production so schedule/replay mutations stay locked down.
 heroku config:set `
   MSTINT_MODE=replay `
-  MSTINT_REPLAY_FILE=fixtures/replays/f1_monaco_sample.jsonl `
-  MSTINT_REPLAY_SPEED=2.0 `
+  MSTINT_REPLAY_SPEED=1.5 `
   MSTINT_REPLAY_LOOP=true `
   MSTINT_CORS_ORIGINS=https://<your-vercel-app>.vercel.app `
+  MSTINT_ADMIN_TOKEN=<strong-random-secret> `
   MSTINT_THROTTLE_MS=300 `
   -a mstint-api
 
@@ -62,6 +62,16 @@ When running scheduled real feeds with the auto-scheduler (`-15m` ON / `+30m` OF
 
 ```powershell
 heroku config:set MSTINT_MODE=engine MSTINT_AUTO_SCHEDULER=true -a mstint-api
+```
+
+Upload upcoming weekend schedules using your operator token:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri "https://mstint-api.herokuapp.com/api/schedule/bulk" `
+  -Headers @{ "X-Admin-Token" = "<strong-random-secret>" } `
+  -ContentType "application/json" `
+  -Body '[{"sessionId":"f1-race","seriesId":"f1","eventId":"2026-f1","eventName":"Grand Prix","sessionName":"Race","sessionType":"RACE","startsAt":"2026-11-29T13:00:00Z","endsAt":"2026-11-29T15:00:00Z"}]'
 ```
 
 `PostgresScheduleRepository` automatically runs `CREATE TABLE IF NOT EXISTS race_sessions` when `DATABASE_URL` is attached, and `RedisStateStore` activates automatically when `REDIS_URL` is attached.

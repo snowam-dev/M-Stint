@@ -300,3 +300,86 @@ def test_deploy_env_wiring_and_heroku_replay_mode(tmp_path: Path) -> None:
     with TestClient(engine_app) as client:
         assert client.get("/health").status_code == 200
         assert client.get("/api/hub").status_code == 200
+
+
+def test_public_showcase_multi_replay_admin_auth_and_url_guard(tmp_path: Path) -> None:
+    # Default replay mode without MSTINT_REPLAY_FILE exposes all 7 series, /api/hub, and WS pong.
+    showcase_app = create_app(
+        {
+            "MSTINT_MODE": "replay",
+            "MSTINT_REPLAY_SPEED": "20.0",
+            "MSTINT_ADMIN_TOKEN": "top-secret-op-token",
+        }
+    )
+    with TestClient(showcase_app) as client:
+        health = client.get("/health")
+        assert health.status_code == 200
+        assert set(health.json()["liveSeries"]) == {sid.value for sid in SeriesId}
+
+        assert client.get("/api/live/wec").status_code == 200
+        assert client.get("/api/live/nascar").status_code == 200
+        hub = client.get("/api/hub")
+        assert hub.status_code == 200
+        assert len(hub.json()["upcomingWeekend"]) == 7
+
+        # Replay controls require valid operator token when MSTINT_ADMIN_TOKEN is configured.
+        unauth = client.post("/api/replay/control", json={"action": "pause"})
+        assert unauth.status_code == 401
+        auth = client.post(
+            "/api/replay/control",
+            headers={"X-Admin-Token": "top-secret-op-token"},
+            json={"action": "pause"},
+        )
+        assert auth.status_code == 200
+
+        with client.websocket_connect("/ws/live/motogp?mode=delta") as ws:
+            first = ws.receive_json()
+            assert first["type"] in {"snapshot", "delta"}
+            ws.send_text("ping")
+            assert ws.receive_json() == {"type": "pong"}
+
+    # Engine admin mutations + URL SSRF guard.
+    secured_engine = create_app(
+        {
+            "MSTINT_MODE": "engine",
+            "MSTINT_DB_PATH": str(tmp_path / "secured.db"),
+            "MSTINT_AUTO_SCHEDULER": "false",
+            "MSTINT_ADMIN_TOKEN": "engine-secret-123",
+        }
+    )
+    starts = datetime.now(UTC) + timedelta(hours=1)
+    payload = [
+        {
+            "sessionId": "sec-f1-1",
+            "seriesId": "f1",
+            "eventId": "2026-f1-test",
+            "eventName": "Test GP",
+            "sessionName": "Race",
+            "sessionType": "RACE",
+            "startsAt": starts.isoformat(),
+            "endsAt": (starts + timedelta(hours=2)).isoformat(),
+        }
+    ]
+    with TestClient(secured_engine) as client:
+        assert client.post("/api/schedule/bulk", json=payload).status_code == 401
+        ok_bulk = client.post(
+            "/api/schedule/bulk",
+            headers={"Authorization": "Bearer engine-secret-123"},
+            json=payload,
+        )
+        assert ok_bulk.status_code == 201
+        assert ok_bulk.json()["count"] == 1
+
+        bad_scheme = [
+            {
+                **payload[0],
+                "sessionId": "bad-url-1",
+                "adapterConfig": {"endpoint_url": "file:///etc/passwd"},
+            }
+        ]
+        rejected = client.post(
+            "/api/schedule/bulk",
+            headers={"Authorization": "Bearer engine-secret-123"},
+            json=bad_scheme,
+        )
+        assert rejected.status_code == 422

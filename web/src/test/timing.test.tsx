@@ -20,6 +20,8 @@ describe("Phase 5 & 6 timing formatters, delta, sync buffer, hub, and memoized U
   beforeEach(() => {
     useTimingStore.getState().setSeries("f1");
     useTimingStore.getState().setActiveView("timing");
+    useTimingStore.getState().setSearchQuery("");
+    useTimingStore.getState().setMobileMenuOpen(false);
     useTimingStore.getState().setSourceMode("demo");
     useTimingStore.getState().setSyncDelaySec(0);
     useTimingStore.getState().setAnimateRows(false);
@@ -223,5 +225,40 @@ describe("Phase 5 & 6 timing formatters, delta, sync buffer, hub, and memoized U
     expect(resolveDefaultSourceMode(undefined, undefined)).toBe("demo");
     expect(resolveDefaultSourceMode("https://mstint-api.herokuapp.com", undefined)).toBe("ws");
     expect(resolveDefaultSourceMode("https://mstint-api.herokuapp.com", "demo")).toBe("demo");
+  });
+
+  it("clears demo rows when switching to Live WS and toggles API URL config cleanly", () => {
+    render(<LiveTimingPage />);
+    expect(screen.getByText("Charles Leclerc")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Live WS/i }));
+    expect(screen.queryByText("Charles Leclerc")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Preview Demo Simulation/i })).toBeInTheDocument();
+
+    // Custom backend URL input stays tucked away behind the API button until toggled.
+    expect(screen.queryByLabelText("Backend API URL")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Toggle custom backend URL" }));
+    expect(screen.getByLabelText("Backend API URL")).toBeInTheDocument();
+  });
+
+  it("renders Vercel-style overview grid and filters drivers via search toolbar", () => {
+    render(<LiveTimingPage />);
+
+    // Filter Timing Tower live via search input.
+    const searchInput = screen.getByLabelText("Search drivers, teams, or series");
+    fireEvent.change(searchInput, { target: { value: "Piastri" } });
+    expect(screen.getByText("Oscar Piastri")).toBeInTheDocument();
+    expect(screen.queryByText("Charles Leclerc")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getByText("Charles Leclerc")).toBeInTheDocument();
+
+    // Switch to Vercel-style Overview card grid and jump into WEC.
+    fireEvent.click(screen.getByRole("button", { name: "Overview grid view" }));
+    expect(screen.getByLabelText("Championships overview grid")).toBeInTheDocument();
+    expect(screen.getByText("Championships (7)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Inspect FIA WEC dashboard card" }));
+    expect(screen.getByText("Alessandro Pier Guidi")).toBeInTheDocument();
   });
 });

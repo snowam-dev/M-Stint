@@ -46,8 +46,8 @@ M-Stint follows a Hub-and-Spoke Pub/Sub architecture so upstream timing feeds ar
   - Unified Hub API (`GET /api/hub`) serving active `liveNow` sessions, `upcomingWeekend` calendar, and championship availability
   - Frontend **Live Now** banner, local-timezone **Upcoming This Weekend** calendar, and per-class entry counts
 - **Phase 7 — Deployment, Monitoring & Operations** *(Complete)*
-  - **Vercel Frontend (`web/vercel.json`)** with `NEXT_PUBLIC_API_URL` auto-connect to Heroku WebSockets
-  - **Heroku Backend (`Procfile`, `requirements.txt`, `.python-version`, `app.json`, `mstint.deploy.asgi:create_app`)** supporting `MSTINT_MODE=replay|engine`, Heroku Postgres (`PostgresScheduleRepository`), and Heroku Redis (`RedisStateStore`)
+  - **Vercel Frontend (`web/vercel.json`)** with `NEXT_PUBLIC_API_URL` auto-connect, `25s` WS keepalive, and clean live/standby transitions
+  - **Heroku Backend (`Procfile`, `requirements.txt`, `.python-version`, `app.json`, `mstint.deploy.asgi:create_app`)** defaulting to 7-series multi-replay streaming in `MSTINT_MODE=replay`, `MSTINT_MODE=engine` for live adapters, `MSTINT_ADMIN_TOKEN` auth, Heroku Postgres (`PostgresScheduleRepository`), and Heroku Redis (`RedisStateStore`)
   - **Monitoring & Alerts (`FeedWatchdog` + `WebhookAlertNotifier`)**: 30s feed stall & crash alerts to **Discord** or **Telegram** with cooldown & recovery notifications
   - Portable `Dockerfile` and `docker-compose.yml` for self-hosted deployments
 
@@ -69,6 +69,7 @@ mstint inspect fixtures/snapshots/wec_lemans_race.json
 # Phase 2: Race replay inspection, terminal playback, and mock WebSocket feed server
 mstint replay info fixtures/replays/f1_monaco_sample.jsonl
 mstint replay run fixtures/replays/f1_monaco_sample.jsonl --speed 5
+mstint replay serve --all --speed 1.5 --loop
 mstint replay serve fixtures/replays/f1_monaco_sample.jsonl --speed 5 --loop
 
 # Phase 3: Offline raw-to-snapshot normalization via series adapters

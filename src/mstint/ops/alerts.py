@@ -8,11 +8,12 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 
-from mstint.engine.scheduler import SessionScheduler
+if TYPE_CHECKING:
+    from mstint.engine.scheduler import SessionScheduler
 
 
 class AlertChannelType(StrEnum):

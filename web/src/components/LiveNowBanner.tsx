@@ -1,6 +1,6 @@
 "use client";
 
-import { Radio } from "lucide-react";
+import { Activity } from "lucide-react";
 import type { SeriesId } from "@mstint/types";
 import { DEMO_SNAPSHOTS } from "@/lib/fixtures";
 import { formatClockMs, getTrackStatusStyle, SERIES_LIST } from "@/lib/format";
@@ -50,61 +50,59 @@ export function LiveNowBanner({ liveSessions }: LiveNowBannerProps) {
   return (
     <section
       aria-label="Live Now across global motorsport"
-      className="border-b border-slate-800/80 bg-[#090d16]"
+      className="flex items-center gap-2 overflow-x-auto pb-0.5"
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-2.5 overflow-x-auto px-3 py-2 sm:px-6">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded bg-emerald-500/15 px-2 py-1 text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
-          <Radio className="h-3 w-3 animate-pulse" />
-          Live Now
-        </span>
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[#1f1f1f] bg-[#0a0a0a] px-2.5 py-1.5 font-mono text-[10px] font-medium tracking-wider text-emerald-400 uppercase">
+        <Activity className="h-3 w-3" />
+        Live Now
+      </span>
 
-        {items.map((item) => {
-          const meta = SERIES_LIST.find((s) => s.id === item.seriesId);
-          const statusStyle = getTrackStatusStyle(item.status);
-          const active = selectedSeries === item.seriesId;
-          const progressText =
-            item.timingFormat === "CIRCUIT_TIMED"
-              ? formatClockMs(item.timeRemainingMs)
-              : item.currentLap !== null
-                ? `L${item.currentLap}${item.totalLaps ? `/${item.totalLaps}` : ""}`
-                : "STAGE";
+      {items.map((item) => {
+        const meta = SERIES_LIST.find((s) => s.id === item.seriesId);
+        const statusStyle = getTrackStatusStyle(item.status);
+        const active = selectedSeries === item.seriesId;
+        const progressText =
+          item.timingFormat === "CIRCUIT_TIMED"
+            ? formatClockMs(item.timeRemainingMs)
+            : item.currentLap !== null
+              ? `L${item.currentLap}${item.totalLaps ? `/${item.totalLaps}` : ""}`
+              : "STAGE";
 
-          return (
-            <button
-              key={item.sessionId}
-              type="button"
-              onClick={() => {
-                setSeries(item.seriesId);
-                setActiveView("timing");
-              }}
-              className={`flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1 text-left text-xs transition ${
-                active
-                  ? "border-slate-500 bg-slate-800/90 text-white"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:bg-slate-800/60"
-              }`}
+        return (
+          <button
+            key={item.sessionId}
+            type="button"
+            onClick={() => {
+              setSeries(item.seriesId);
+              setActiveView("timing");
+            }}
+            className={`flex shrink-0 items-center gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs transition ${
+              active
+                ? "border-[#404040] bg-[#141414] text-white"
+                : "border-[#1f1f1f] bg-[#0a0a0a] text-[#a3a3a3] hover:border-[#333333] hover:text-white"
+            }`}
+          >
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: meta?.accent ?? "#666666" }}
+            />
+            <span className="font-semibold text-[#ededed]">
+              {meta?.shortName ?? item.seriesId.toUpperCase()}
+            </span>
+            <span className="max-w-28 truncate text-[11px] text-[#737373]">
+              {item.eventName}
+            </span>
+            <span
+              className={`rounded border px-1 py-0.2 font-mono text-[9px] font-medium ${statusStyle.className}`}
             >
-              <span
-                className="h-3.5 w-1 rounded-full"
-                style={{ backgroundColor: meta?.accent ?? "#64748B" }}
-              />
-              <span className="font-bold text-white">
-                {meta?.shortName ?? item.seriesId.toUpperCase()}
-              </span>
-              <span className="max-w-32 truncate text-[11px] text-slate-400">
-                {item.eventName}
-              </span>
-              <span
-                className={`rounded border px-1 py-0.2 text-[9px] font-bold ${statusStyle.className}`}
-              >
-                {statusStyle.label}
-              </span>
-              <span className="text-[11px] font-semibold text-slate-300 tabular-nums">
-                {progressText}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              {statusStyle.label}
+            </span>
+            <span className="font-mono text-[11px] text-[#888888] tabular-nums">
+              {progressText}
+            </span>
+          </button>
+        );
+      })}
     </section>
   );
 }

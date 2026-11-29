@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Annotated, Any
 
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from mstint.adapters import ADAPTER_REGISTRY
@@ -20,8 +19,9 @@ from mstint.engine.scheduler import (
     SQLiteScheduleRepository,
 )
 from mstint.engine.store import InMemoryStateStore, TimingStateStore
+from mstint.ops.security import verify_admin_token
 from mstint.schema.enums import SeriesId
-from mstint.schema.series import SERIES_CATALOG
+from mstint.schema.hub import build_hub_payload, summarize_live_snapshot
 
 if TYPE_CHECKING:
     from mstint.ops.alerts import FeedWatchdog, WebhookAlertNotifier
@@ -39,6 +39,7 @@ def create_engine_app(
     alert_notifier: WebhookAlertNotifier | None = None,
     watchdog_stall_ms: int = 30_000,
     watchdog_interval_sec: float = 10.0,
+    admin_token: str | None = None,
 ) -> FastAPI:
     """Create the Phase 4+ FastAPI + WebSocket real-time timing backend."""
     from mstint.ops.alerts import FeedWatchdog
@@ -107,21 +108,7 @@ def create_engine_app(
     @app.get("/api/live")
     async def list_live_sessions() -> list[dict[str, Any]]:
         live_snaps = await state_store.list_live_snapshots()
-        return [
-            {
-                "seriesId": snap.series_id.value,
-                "eventId": snap.event_id,
-                "eventName": snap.event_name,
-                "sessionId": snap.session.session_id,
-                "sessionName": snap.session.name,
-                "status": snap.session.status.value,
-                "timingFormat": snap.session.timing_format.value,
-                "competitorCount": len(snap.competitors),
-                "timestampMs": snap.timestamp_ms,
-                "sequence": snap.sequence,
-            }
-            for snap in live_snaps
-        ]
+        return [summarize_live_snapshot(snap) for snap in live_snaps]
 
     @app.get("/api/live/{series_id}")
     async def get_live_snapshot(series_id: SeriesId) -> dict[str, Any]:
@@ -141,7 +128,9 @@ def create_engine_app(
         await broadcaster.register_client(websocket, series_id, mode)
         try:
             while True:
-                await websocket.receive_text()
+                msg = await websocket.receive_text()
+                if msg.strip().lower() == "ping":
+                    await broadcaster.send_pong(websocket, series_id)
         except WebSocketDisconnect:
             broadcaster.unregister_client(websocket, series_id)
         except Exception:
@@ -172,13 +161,32 @@ def create_engine_app(
         return [sess.model_dump(mode="json", by_alias=True) for sess in sessions]
 
     @app.post("/api/schedule", status_code=201)
-    async def upsert_schedule(session: ScheduledSession) -> dict[str, Any]:
+    async def upsert_schedule(
+        session: ScheduledSession,
+        request: Request,
+    ) -> dict[str, Any]:
+        verify_admin_token(admin_token, request)
         saved = schedule_repo.upsert_session(session)
         await scheduler.reconcile_once()
         return saved.model_dump(mode="json", by_alias=True)
 
+    @app.post("/api/schedule/bulk", status_code=201)
+    async def upsert_schedule_bulk(
+        sessions: list[ScheduledSession],
+        request: Request,
+    ) -> dict[str, Any]:
+        verify_admin_token(admin_token, request)
+        saved = [schedule_repo.upsert_session(sess) for sess in sessions]
+        reconcile = await scheduler.reconcile_once()
+        return {
+            "count": len(saved),
+            "sessions": [sess.model_dump(mode="json", by_alias=True) for sess in saved],
+            "reconcile": reconcile.model_dump(mode="json", by_alias=True),
+        }
+
     @app.delete("/api/schedule/{session_id}")
-    async def delete_schedule(session_id: str) -> dict[str, Any]:
+    async def delete_schedule(session_id: str, request: Request) -> dict[str, Any]:
+        verify_admin_token(admin_token, request)
         deleted = schedule_repo.delete_session(session_id)
         if not deleted:
             raise HTTPException(status_code=404, detail=f"Session {session_id!r} not found")
@@ -189,7 +197,8 @@ def create_engine_app(
         }
 
     @app.post("/api/schedule/reconcile")
-    async def reconcile_schedule() -> dict[str, Any]:
+    async def reconcile_schedule(request: Request) -> dict[str, Any]:
+        verify_admin_token(admin_token, request)
         result = await scheduler.reconcile_once()
         return result.model_dump(mode="json", by_alias=True)
 
@@ -204,55 +213,11 @@ def create_engine_app(
     @app.get("/api/hub")
     async def global_hub() -> dict[str, Any]:
         live_snaps = await state_store.list_live_snapshots()
-        now = datetime.now(UTC)
         scheduled = schedule_repo.list_sessions(only_enabled=True)
-        upcoming = [
-            sess
-            for sess in scheduled
-            if sess.ends_at + timedelta(minutes=sess.post_window_minutes) >= now
-        ]
-        return {
-            "generatedAt": now.isoformat(),
-            "liveNow": [
-                {
-                    "seriesId": snap.series_id.value,
-                    "eventId": snap.event_id,
-                    "eventName": snap.event_name,
-                    "sessionId": snap.session.session_id,
-                    "sessionName": snap.session.name,
-                    "status": snap.session.status.value,
-                    "timingFormat": snap.session.timing_format.value,
-                    "currentLap": snap.session.current_lap,
-                    "totalLaps": snap.session.total_laps,
-                    "timeRemainingMs": snap.session.time_remaining_ms,
-                    "leaderName": (
-                        snap.competitors[0].active_driver_name if snap.competitors else None
-                    ),
-                    "leaderTeamColor": (
-                        snap.competitors[0].team_color if snap.competitors else None
-                    ),
-                    "competitorCount": len(snap.competitors),
-                    "timestampMs": snap.timestamp_ms,
-                }
-                for snap in live_snaps
-            ],
-            "upcomingWeekend": [
-                {
-                    **sess.model_dump(mode="json", by_alias=True),
-                    "isActiveWindow": sess.is_active_at(now),
-                }
-                for sess in upcoming
-            ],
-            "supportedSeries": [
-                {
-                    "seriesId": meta.series_id.value,
-                    "displayName": meta.display_name,
-                    "shortName": meta.short_name,
-                    "classes": list(meta.classes),
-                    "adapterAvailable": meta.series_id in ADAPTER_REGISTRY,
-                }
-                for meta in SERIES_CATALOG.values()
-            ],
-        }
+        return build_hub_payload(
+            live_snapshots=live_snaps,
+            scheduled_sessions=scheduled,
+            available_series=set(ADAPTER_REGISTRY),
+        )
 
     return app

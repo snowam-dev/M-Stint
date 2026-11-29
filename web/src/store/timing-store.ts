@@ -12,19 +12,29 @@ import type {
 } from "@mstint/types";
 import { applyTimingDelta } from "@/lib/delta";
 import { DEMO_SNAPSHOTS } from "@/lib/fixtures";
+import { SERIES_LIST } from "@/lib/format";
 import type { HubResponse } from "@/lib/hub";
 
-export type UiConnectionState = "LIVE" | "REPLAY" | "RECONNECTING" | "DEMO" | "OFFLINE";
+export type UiConnectionState =
+  | "LIVE"
+  | "REPLAY"
+  | "RECONNECTING"
+  | "STANDBY"
+  | "DEMO"
+  | "OFFLINE";
 export type DataSourceMode = "demo" | "ws";
-export type ActiveViewMode = "timing" | "hub";
+export type ActiveViewMode = "timing" | "overview" | "hub";
 
 export interface TimingStoreState {
   selectedSeries: SeriesId;
   selectedClass: string;
   activeView: ActiveViewMode;
+  searchQuery: string;
+  mobileMenuOpen: boolean;
   sourceMode: DataSourceMode;
   backendUrl: string;
   connectionState: UiConnectionState;
+  wsStatusMessage: string | null;
   syncDelaySec: number;
   bufferedCount: number;
   animateRows: boolean;
@@ -48,9 +58,12 @@ export interface TimingStoreState {
   setSeries: (seriesId: SeriesId) => void;
   setSelectedClass: (vehicleClass: string) => void;
   setActiveView: (view: ActiveViewMode) => void;
+  setSearchQuery: (query: string) => void;
+  setMobileMenuOpen: (open: boolean) => void;
   setSourceMode: (mode: DataSourceMode) => void;
   setBackendUrl: (url: string) => void;
   setConnectionState: (state: UiConnectionState) => void;
+  setWsStatusMessage: (message: string | null) => void;
   setSyncDelaySec: (seconds: number) => void;
   setBufferedCount: (count: number) => void;
   setAnimateRows: (enabled: boolean) => void;
@@ -76,6 +89,29 @@ export function resolveDefaultSourceMode(
 
 function competitorShallowEqual(a: CompetitorEntry, b: CompetitorEntry): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function seriesDisplayTitle(seriesId: SeriesId): string {
+  return (
+    SERIES_LIST.find((s) => s.id === seriesId)?.name ??
+    seriesId.toUpperCase()
+  );
+}
+
+function buildEmptyFields(seriesId: SeriesId) {
+  return {
+    snapshot: null,
+    session: null,
+    venue: null,
+    weather: null,
+    raceControl: [] as RaceControlMessage[],
+    feedHealth: null,
+    eventName: seriesDisplayTitle(seriesId),
+    classes: [] as string[],
+    classCounts: {} as Record<string, number>,
+    competitorOrder: [] as string[],
+    competitorsById: {} as Record<string, CompetitorEntry>,
+  };
 }
 
 function buildNormalizedFields(
@@ -119,17 +155,23 @@ function buildNormalizedFields(
   };
 }
 
-const initialSnapshot = DEMO_SNAPSHOTS.f1;
-const initialNormalized = buildNormalizedFields(initialSnapshot, {}, []);
 const initialSourceMode = resolveDefaultSourceMode();
+const initialNormalized =
+  initialSourceMode === "ws"
+    ? buildEmptyFields("f1")
+    : buildNormalizedFields(DEMO_SNAPSHOTS.f1, {}, []);
 
 export const useTimingStore = create<TimingStoreState>((set, get) => ({
   selectedSeries: "f1",
   selectedClass: "ALL",
   activeView: "timing",
+  searchQuery: "",
+  mobileMenuOpen: false,
   sourceMode: initialSourceMode,
   backendUrl: DEFAULT_BACKEND_URL,
   connectionState: initialSourceMode === "ws" ? "RECONNECTING" : "DEMO",
+  wsStatusMessage:
+    initialSourceMode === "ws" ? "Connecting to live telemetry feed..." : null,
   syncDelaySec: 0,
   bufferedCount: 0,
   animateRows: true,
@@ -139,28 +181,61 @@ export const useTimingStore = create<TimingStoreState>((set, get) => ({
   ...initialNormalized,
 
   setSeries: (seriesId) =>
-    set(() => {
+    set((state) => {
+      if (state.sourceMode === "ws") {
+        return {
+          selectedSeries: seriesId,
+          selectedClass: "ALL",
+          expandedIds: {},
+          bufferedCount: 0,
+          connectionState: "RECONNECTING",
+          wsStatusMessage: "Connecting to live telemetry feed...",
+          ...buildEmptyFields(seriesId),
+        };
+      }
       const fallback = DEMO_SNAPSHOTS[seriesId];
-      const normalized = buildNormalizedFields(fallback, {}, []);
       return {
         selectedSeries: seriesId,
         selectedClass: "ALL",
         expandedIds: {},
         bufferedCount: 0,
-        ...normalized,
+        wsStatusMessage: null,
+        ...buildNormalizedFields(fallback, {}, []),
       };
     }),
 
   setSelectedClass: (vehicleClass) => set({ selectedClass: vehicleClass }),
-  setActiveView: (activeView) => set({ activeView }),
+  setActiveView: (activeView) => set({ activeView, mobileMenuOpen: false }),
+  setSearchQuery: (searchQuery) => set({ searchQuery }),
+  setMobileMenuOpen: (mobileMenuOpen) => set({ mobileMenuOpen }),
   setSourceMode: (sourceMode) =>
-    set({
-      sourceMode,
-      hubData: null,
-      connectionState: sourceMode === "demo" ? "DEMO" : "RECONNECTING",
+    set((state) => {
+      if (sourceMode === "demo") {
+        return {
+          sourceMode,
+          hubData: null,
+          wsStatusMessage: null,
+          connectionState: "DEMO",
+          selectedClass: "ALL",
+          expandedIds: {},
+          bufferedCount: 0,
+          ...buildNormalizedFields(DEMO_SNAPSHOTS[state.selectedSeries], {}, []),
+        };
+      }
+      return {
+        sourceMode,
+        hubData: null,
+        connectionState: "RECONNECTING",
+        wsStatusMessage: "Connecting to live telemetry feed...",
+        selectedClass: "ALL",
+        expandedIds: {},
+        bufferedCount: 0,
+        ...buildEmptyFields(state.selectedSeries),
+      };
     }),
   setBackendUrl: (backendUrl) => set({ backendUrl }),
   setConnectionState: (connectionState) => set({ connectionState }),
+  setWsStatusMessage: (wsStatusMessage) => set({ wsStatusMessage }),
   setSyncDelaySec: (syncDelaySec) =>
     set({ syncDelaySec: Math.max(0, Math.min(90, syncDelaySec)) }),
   setBufferedCount: (bufferedCount) => set({ bufferedCount }),
@@ -191,6 +266,7 @@ export const useTimingStore = create<TimingStoreState>((set, get) => ({
             : state.connectionState;
       return {
         ...normalized,
+        wsStatusMessage: null,
         connectionState: nextConnection,
       };
     }),

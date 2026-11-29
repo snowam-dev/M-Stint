@@ -28,6 +28,7 @@ class _ClientConn:
     websocket: WebSocket
     mode: LiveStreamMode
     has_base_snapshot: bool = False
+    send_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 @dataclass
@@ -113,9 +114,20 @@ class LiveTimingBroadcaster:
                 sequence=initial.sequence,
                 payload=initial.model_dump(mode="json", by_alias=True),
             )
-            await websocket.send_json(envelope)
+            async with conn.send_lock:
+                await websocket.send_json(envelope)
             conn.has_base_snapshot = True
             channel.full_snapshots_sent += 1
+
+    async def send_pong(self, websocket: WebSocket, series_id: SeriesId) -> None:
+        """Send a serialized keepalive pong frame without racing active delta broadcasts."""
+        channel = self._channels.get(series_id)
+        conn = channel.clients.get(websocket) if channel is not None else None
+        if conn is None:
+            await websocket.send_json({"type": "pong"})
+            return
+        async with conn.send_lock:
+            await websocket.send_json({"type": "pong"})
 
     def unregister_client(self, websocket: WebSocket, series_id: SeriesId) -> None:
         """Remove a disconnected WebSocket subscriber."""
@@ -226,7 +238,8 @@ class LiveTimingBroadcaster:
                 channel.full_snapshots_sent += 1
 
             try:
-                await ws.send_json(msg)
+                async with conn.send_lock:
+                    await ws.send_json(msg)
             except Exception:
                 stale.append(ws)
 

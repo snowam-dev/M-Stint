@@ -26,6 +26,7 @@ export function useLiveTimingFeed(): void {
   const applySnapshot = useTimingStore((s) => s.applySnapshot);
   const applyDelta = useTimingStore((s) => s.applyDelta);
   const setConnectionState = useTimingStore((s) => s.setConnectionState);
+  const setWsStatusMessage = useTimingStore((s) => s.setWsStatusMessage);
   const setBufferedCount = useTimingStore((s) => s.setBufferedCount);
   const setHubData = useTimingStore((s) => s.setHubData);
 
@@ -75,6 +76,7 @@ export function useLiveTimingFeed(): void {
     bufferRef.current.clear();
     setBufferedCount(0);
     setConnectionState("DEMO");
+    setWsStatusMessage(null);
     demoTickRef.current = 0;
 
     let current = DEMO_SNAPSHOTS[selectedSeries];
@@ -104,7 +106,7 @@ export function useLiveTimingFeed(): void {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourceMode, selectedSeries, demoAutoTick]);
 
-  // Live / Replay WebSocket mode with initial REST hydration and exponential-backoff reconnect.
+  // Live / Replay WebSocket mode with initial REST hydration, 25s Heroku keepalive, and backoff.
   useEffect(() => {
     if (sourceMode !== "ws") {
       return;
@@ -114,33 +116,75 @@ export function useLiveTimingFeed(): void {
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
     let hubTimer: number | null = null;
+    let pingTimer: number | null = null;
     let attempt = 0;
 
     bufferRef.current.clear();
     setBufferedCount(0);
     setConnectionState("RECONNECTING");
+    setWsStatusMessage("Connecting to live telemetry feed...");
 
-    const cleanBase = backendUrl.replace(/\/+$/, "");
+    const cleanBase = backendUrl.trim().replace(/\/+$/, "");
+
+    function scheduleReconnect(delayMs: number) {
+      if (cancelled || reconnectTimer !== null) {
+        return;
+      }
+      reconnectTimer = window.setTimeout(() => {
+        reconnectTimer = null;
+        connectWs();
+      }, delayMs);
+    }
 
     async function refreshHub() {
+      if (!cleanBase) {
+        return;
+      }
       try {
         const res = await fetch(`${cleanBase}/api/hub`);
         if (!res.ok || cancelled) {
           return;
         }
         const hub = (await res.json()) as HubResponse;
-        if (!cancelled) {
-          setHubData(hub);
+        if (cancelled) {
+          return;
+        }
+        setHubData(hub);
+
+        const isNowLive = hub.liveNow.some((s) => s.seriesId === selectedSeries);
+        if (
+          isNowLive &&
+          (!ws || ws.readyState === WebSocket.CLOSED) &&
+          useTimingStore.getState().connectionState === "STANDBY"
+        ) {
+          if (reconnectTimer !== null) {
+            window.clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+          }
+          connectWs();
         }
       } catch {
-        // Optional when connected to Phase 2 Mock Replay server without /api/hub.
+        // Optional when connected to a minimal single-series endpoint.
       }
     }
 
     async function hydrateInitialSnapshot() {
+      if (!cleanBase) {
+        setConnectionState("OFFLINE");
+        setWsStatusMessage("No backend API URL configured.");
+        return;
+      }
       try {
         const res = await fetch(`${cleanBase}/api/live/${selectedSeries}`);
-        if (!res.ok || cancelled) {
+        if (cancelled) {
+          return;
+        }
+        if (res.status === 404) {
+          setConnectionState("STANDBY");
+          setWsStatusMessage("No live session is active for this series right now.");
+          return;
+        }
+        if (!res.ok) {
           return;
         }
         const snap = (await res.json()) as LiveTimingSnapshot;
@@ -148,22 +192,49 @@ export function useLiveTimingFeed(): void {
           applySnapshot(snap);
         }
       } catch {
-        // WebSocket connect will keep retrying cleanly.
+        // WebSocket retry loop reports unreachable backend state cleanly.
       }
     }
 
     function connectWs() {
-      if (cancelled) {
+      if (cancelled || !cleanBase) {
         return;
       }
-      ws = new WebSocket(toWsUrl(cleanBase, selectedSeries));
+      try {
+        ws = new WebSocket(toWsUrl(cleanBase, selectedSeries));
+      } catch {
+        setConnectionState("OFFLINE");
+        setWsStatusMessage("Invalid backend WebSocket URL.");
+        return;
+      }
 
       ws.onopen = () => {
         if (cancelled) {
           return;
         }
         attempt = 0;
-        setConnectionState("LIVE");
+        const currentSnap = useTimingStore.getState().snapshot;
+        if (currentSnap) {
+          setConnectionState(
+            currentSnap.feedHealth.status === "REPLAY" ? "REPLAY" : "LIVE",
+          );
+          setWsStatusMessage(null);
+        } else {
+          setConnectionState("STANDBY");
+          setWsStatusMessage(
+            "Connected to backend — waiting for active session data.",
+          );
+        }
+
+        if (pingTimer !== null) {
+          window.clearInterval(pingTimer);
+        }
+        // Keep Heroku/proxy WebSocket connections alive past the 55s idle timeout.
+        pingTimer = window.setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send("ping");
+          }
+        }, 25000);
       };
 
       ws.onmessage = (event) => {
@@ -171,10 +242,16 @@ export function useLiveTimingFeed(): void {
           return;
         }
         try {
-          const envelope = JSON.parse(String(event.data)) as WsTimingEnvelope;
-          if (envelope.type !== "snapshot" && envelope.type !== "delta") {
+          const parsed = JSON.parse(String(event.data)) as
+            | WsTimingEnvelope
+            | { type?: string };
+          if (parsed.type === "pong") {
             return;
           }
+          if (parsed.type !== "snapshot" && parsed.type !== "delta") {
+            return;
+          }
+          const envelope = parsed as WsTimingEnvelope;
           if (bufferRef.current.getDelaySec() === 0) {
             applyEnvelope(envelope);
           } else {
@@ -190,14 +267,27 @@ export function useLiveTimingFeed(): void {
         ws?.close();
       };
 
-      ws.onclose = () => {
+      ws.onclose = (event) => {
+        if (pingTimer !== null) {
+          window.clearInterval(pingTimer);
+          pingTimer = null;
+        }
         if (cancelled) {
           return;
         }
-        setConnectionState("RECONNECTING");
+        if (event.code === 4004) {
+          setConnectionState("STANDBY");
+          setWsStatusMessage(
+            event.reason || "No live stream currently active for this series.",
+          );
+          scheduleReconnect(15000);
+          return;
+        }
         attempt += 1;
+        setConnectionState(attempt >= 3 ? "OFFLINE" : "RECONNECTING");
+        setWsStatusMessage("Reconnecting to backend timing server...");
         const delayMs = Math.min(15000, 1000 * 2 ** Math.min(attempt - 1, 4));
-        reconnectTimer = window.setTimeout(connectWs, delayMs);
+        scheduleReconnect(delayMs);
       };
     }
 
@@ -213,6 +303,9 @@ export function useLiveTimingFeed(): void {
       }
       if (hubTimer !== null) {
         window.clearInterval(hubTimer);
+      }
+      if (pingTimer !== null) {
+        window.clearInterval(pingTimer);
       }
       ws?.close();
     };

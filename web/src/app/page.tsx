@@ -2,8 +2,10 @@
 
 import { HeaderBar } from "@/components/HeaderBar";
 import { LiveNowBanner } from "@/components/LiveNowBanner";
-import { RaceControlFeed } from "@/components/RaceControlFeed";
+import { OverviewGrid } from "@/components/OverviewGrid";
+import { SidebarNav } from "@/components/SidebarNav";
 import { SyncControlBar } from "@/components/SyncControlBar";
+import { TelemetryRail } from "@/components/TelemetryRail";
 import { TimingTower } from "@/components/TimingTower";
 import { UpcomingCalendar } from "@/components/UpcomingCalendar";
 import { useLiveTimingFeed } from "@/hooks/useLiveTimingFeed";
@@ -15,22 +17,33 @@ export default function LiveTimingPage() {
   const hubData = useTimingStore((s) => s.hubData);
 
   return (
-    <div className="min-h-screen bg-[#070a10] text-slate-100">
-      <HeaderBar />
-      <LiveNowBanner liveSessions={hubData?.liveNow} />
-      <main className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-4 sm:px-6">
-        {activeView === "hub" ? (
-          <UpcomingCalendar sessions={hubData?.upcomingWeekend} />
-        ) : (
-          <>
-            <SyncControlBar />
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
-              <TimingTower />
-              <RaceControlFeed />
+    <div className="flex min-h-screen bg-black text-[#ededed]">
+      <SidebarNav />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <HeaderBar />
+
+        <main className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col gap-4 px-3 py-4 sm:px-6">
+          <SyncControlBar />
+          <LiveNowBanner liveSessions={hubData?.liveNow} />
+
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[296px_minmax(0,1fr)]">
+            <div className="order-2 xl:order-1">
+              <TelemetryRail />
             </div>
-          </>
-        )}
-      </main>
+
+            <div className="order-1 min-w-0 xl:order-2">
+              {activeView === "overview" ? (
+                <OverviewGrid />
+              ) : activeView === "hub" ? (
+                <UpcomingCalendar sessions={hubData?.upcomingWeekend} />
+              ) : (
+                <TimingTower />
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

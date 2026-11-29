@@ -29,10 +29,10 @@ function renderSeriesExtraDetails(comp: CompetitorEntry) {
   switch (extra.series) {
     case "f1":
       return (
-        <div className="flex flex-wrap gap-2 text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           <span>
             DRS:{" "}
-            <strong className={extra.drsEnabled ? "text-emerald-300" : "text-slate-400"}>
+            <strong className={extra.drsEnabled ? "text-emerald-400" : "text-[#737373]"}>
               {extra.drsEnabled ? "OPEN" : "CLOSED"}
             </strong>
           </span>
@@ -42,10 +42,10 @@ function renderSeriesExtraDetails(comp: CompetitorEntry) {
       );
     case "f2":
       return (
-        <div className="flex flex-wrap gap-2 text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           <span>
             Mandatory Pit:{" "}
-            <strong className={extra.mandatoryPitDone ? "text-emerald-300" : "text-amber-300"}>
+            <strong className={extra.mandatoryPitDone ? "text-emerald-400" : "text-amber-300"}>
               {extra.mandatoryPitDone ? "DONE" : "PENDING"}
             </strong>
           </span>
@@ -54,13 +54,13 @@ function renderSeriesExtraDetails(comp: CompetitorEntry) {
       );
     case "f3":
       return (
-        <div className="text-xs text-slate-300 tabular-nums">
+        <div className="font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           Track Limits Warnings: {extra.trackLimitsWarnings}
         </div>
       );
     case "motogp":
       return (
-        <div className="flex flex-wrap gap-3 text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           <span>Long Lap Pending: {extra.longLapPenaltiesPending}</span>
           <span>Served: {extra.longLapPenaltiesServed}</span>
           {extra.engineMap && <span>Map: {extra.engineMap}</span>}
@@ -68,7 +68,7 @@ function renderSeriesExtraDetails(comp: CompetitorEntry) {
       );
     case "wec":
       return (
-        <div className="flex flex-wrap gap-3 text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           {extra.virtualEnergyPct !== null && (
             <span>Virtual Energy: {extra.virtualEnergyPct.toFixed(1)}%</span>
           )}
@@ -80,7 +80,7 @@ function renderSeriesExtraDetails(comp: CompetitorEntry) {
       );
     case "wrc":
       return (
-        <div className="flex flex-wrap gap-3 text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           {extra.rallyOverallTimeMs !== null && (
             <span>Overall: {formatDurationMs(extra.rallyOverallTimeMs)}</span>
           )}
@@ -91,12 +91,12 @@ function renderSeriesExtraDetails(comp: CompetitorEntry) {
       );
     case "nascar":
       return (
-        <div className="flex flex-wrap gap-3 text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-[#a3a3a3] tabular-nums">
           <span>Laps Led: {extra.lapsLed}</span>
           <span>Times Led: {extra.timesLed}</span>
           <span>Stage Pts: S1={extra.stage1Points} · S2={extra.stage2Points}</span>
           {extra.freePassEligible && (
-            <span className="text-sky-300">Free Pass Eligible</span>
+            <span className="text-sky-400">Free Pass Eligible</span>
           )}
         </div>
       );
@@ -111,6 +111,7 @@ export const TimingRow = React.memo(function TimingRow({
 }: TimingRowProps) {
   const comp = useTimingStore((s) => s.competitorsById[competitorId]);
   const isExpanded = useTimingStore((s) => Boolean(s.expandedIds[competitorId]));
+  const searchQuery = useTimingStore((s) => s.searchQuery);
   const toggleExpanded = useTimingStore((s) => s.toggleExpanded);
 
   onRenderNotify?.(competitorId);
@@ -120,6 +121,18 @@ export const TimingRow = React.memo(function TimingRow({
   }
   if (selectedClass !== "ALL" && comp.vehicleClass !== selectedClass) {
     return null;
+  }
+
+  const query = searchQuery.trim().toLowerCase();
+  if (query) {
+    const matches =
+      comp.activeDriverName.toLowerCase().includes(query) ||
+      comp.teamName.toLowerCase().includes(query) ||
+      comp.entryNumber.toLowerCase().includes(query) ||
+      comp.vehicleClass.toLowerCase().includes(query);
+    if (!matches) {
+      return null;
+    }
   }
 
   const displayPos =
@@ -134,8 +147,8 @@ export const TimingRow = React.memo(function TimingRow({
 
   const rowBody = (
     <div
-      className={`border-b border-slate-800/80 transition-colors ${
-        isRetired ? "bg-slate-950/60 opacity-65" : "hover:bg-slate-800/35"
+      className={`border-b border-[#161616] transition-colors last:border-b-0 ${
+        isRetired ? "bg-black/40 opacity-55" : "hover:bg-[#111111]"
       }`}
     >
       <div
@@ -148,13 +161,13 @@ export const TimingRow = React.memo(function TimingRow({
             toggleExpanded(comp.id);
           }
         }}
-        className="grid cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_5.25rem_3.75rem_1.5rem] items-center gap-2 px-3 py-2.5 md:grid-cols-[3rem_minmax(0,1.4fr)_5.25rem_5.25rem_5.75rem_5.75rem_minmax(11rem,1.2fr)_4.5rem_4.5rem_1.75rem]"
+        className="grid cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_4.75rem_5.25rem_3.75rem_1.5rem] items-center gap-2 px-3.5 py-2.5 md:grid-cols-[3rem_minmax(0,1.4fr)_5.25rem_5.25rem_5.75rem_5.75rem_minmax(11rem,1.2fr)_4.5rem_4.5rem_1.75rem]"
       >
         {/* Position */}
-        <div className="flex flex-col items-center justify-center tabular-nums">
-          <span className="text-sm font-extrabold text-white">{displayPos}</span>
+        <div className="flex flex-col items-center justify-center font-mono tabular-nums">
+          <span className="text-sm font-semibold text-white">{displayPos}</span>
           {selectedClass === "ALL" && comp.classPosition !== comp.position && (
-            <span className="text-[10px] font-semibold text-sky-400">
+            <span className="text-[10px] font-medium text-sky-400">
               C{comp.classPosition}
             </span>
           )}
@@ -163,34 +176,34 @@ export const TimingRow = React.memo(function TimingRow({
         {/* Driver / Team / Car Number */}
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="h-8 w-1 shrink-0 rounded-full"
+            className="h-7 w-0.5 shrink-0 rounded-full"
             style={{ backgroundColor: comp.teamColor }}
           />
-          <span className="inline-flex h-6 min-w-7 shrink-0 items-center justify-center rounded bg-slate-800 px-1.5 text-xs font-bold text-slate-200 tabular-nums">
+          <span className="inline-flex h-6 min-w-7 shrink-0 items-center justify-center rounded border border-[#262626] bg-[#141414] px-1.5 font-mono text-[11px] font-semibold text-[#ededed] tabular-nums">
             {comp.entryNumber}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-semibold text-white">
+              <span className="truncate text-[13px] font-medium text-[#ededed]">
                 {comp.activeDriverName}
               </span>
               {statusBadge && (
                 <span
-                  className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-bold ${statusBadge.className}`}
+                  className={`shrink-0 rounded border px-1.5 py-0.2 font-mono text-[10px] font-medium ${statusBadge.className}`}
                 >
                   {statusBadge.label}
                 </span>
               )}
               {comp.penaltyTimeMs > 0 && (
-                <span className="shrink-0 rounded border border-red-500/40 bg-red-500/15 px-1 py-0.5 text-[10px] font-semibold text-red-300 tabular-nums">
+                <span className="shrink-0 rounded border border-red-500/40 bg-red-500/10 px-1 py-0.2 font-mono text-[10px] font-medium text-red-300 tabular-nums">
                   +{(comp.penaltyTimeMs / 1000).toFixed(0)}s
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5 truncate text-[11px] text-slate-400">
+            <div className="flex items-center gap-1.5 truncate text-[11px] text-[#737373]">
               <span className="truncate">{comp.teamName}</span>
               {comp.vehicleClass && (
-                <span className="hidden rounded bg-slate-800/90 px-1 py-0.2 text-[10px] text-slate-300 sm:inline">
+                <span className="hidden rounded border border-[#262626] bg-black px-1 py-0.2 font-mono text-[9px] text-[#888888] sm:inline">
                   {comp.vehicleClass}
                 </span>
               )}
@@ -200,40 +213,40 @@ export const TimingRow = React.memo(function TimingRow({
 
         {/* Gap */}
         <div
-          className={`text-right text-xs font-semibold tabular-nums ${
+          className={`text-right font-mono text-xs font-medium tabular-nums ${
             comp.gapToLeader.type === "LEADER"
-              ? "text-amber-300"
-              : "text-slate-200"
+              ? "text-white"
+              : "text-[#d4d4d4]"
           }`}
         >
           {formatGap(comp.gapToLeader)}
         </div>
 
         {/* Interval (Desktop) */}
-        <div className="hidden text-right text-xs text-slate-400 tabular-nums md:block">
+        <div className="hidden text-right font-mono text-xs text-[#737373] tabular-nums md:block">
           {formatGap(comp.interval)}
         </div>
 
         {/* Last Lap */}
-        <div className="text-right text-xs font-semibold text-slate-100 tabular-nums">
+        <div className="text-right font-mono text-xs font-medium text-[#ededed] tabular-nums">
           {formatDurationMs(comp.lastLapMs)}
         </div>
 
         {/* Best Lap (Desktop) */}
-        <div className="hidden text-right text-xs text-slate-300 tabular-nums md:block">
+        <div className="hidden text-right font-mono text-xs text-[#a3a3a3] tabular-nums md:block">
           {formatDurationMs(comp.bestLapMs)}
         </div>
 
         {/* Sectors / Splits (Desktop) */}
         <div className="hidden items-center justify-end gap-1 md:flex">
           {comp.sectors.length === 0 ? (
-            <span className="text-xs text-slate-600">--</span>
+            <span className="font-mono text-xs text-[#404040]">--</span>
           ) : (
             comp.sectors.map((seg) => (
               <span
                 key={seg.index}
                 title={`${seg.label}: ${formatDurationMs(seg.timeMs)}`}
-                className={`min-w-12 rounded border px-1.5 py-0.5 text-center text-[11px] font-medium tabular-nums ${getSegmentColorClass(
+                className={`min-w-12 rounded border px-1.5 py-0.5 text-center font-mono text-[11px] font-medium tabular-nums ${getSegmentColorClass(
                   seg.status,
                 )}`}
               >
@@ -244,25 +257,25 @@ export const TimingRow = React.memo(function TimingRow({
         </div>
 
         {/* Speed Trap (Desktop) */}
-        <div className="hidden text-right text-xs text-slate-400 tabular-nums md:block">
+        <div className="hidden text-right font-mono text-xs text-[#737373] tabular-nums md:block">
           {comp.speedTrapKph !== null ? `${comp.speedTrapKph.toFixed(1)}` : "--"}
         </div>
 
         {/* Tyre + Pit */}
-        <div className="flex items-center justify-end gap-1.5 tabular-nums">
+        <div className="flex items-center justify-end gap-1.5 font-mono tabular-nums">
           <span
-            className={`inline-flex items-center justify-center rounded border px-1.5 py-0.5 text-[10px] font-bold ${tyreBadge.colorClass}`}
+            className={`inline-flex items-center justify-center rounded border px-1.5 py-0.5 text-[10px] font-semibold ${tyreBadge.colorClass}`}
             title={tyreBadge.ageText ? `Age: ${tyreBadge.ageText}` : undefined}
           >
             {tyreBadge.label}
           </span>
-          <span className="hidden text-[11px] text-slate-400 sm:inline">
+          <span className="hidden text-[11px] text-[#737373] sm:inline">
             {comp.pit.inPit ? "PIT" : `${comp.pit.stops}P`}
           </span>
         </div>
 
         {/* Expand chevron */}
-        <div className="flex justify-end text-slate-500">
+        <div className="flex justify-end text-[#525252]">
           {isExpanded ? (
             <ChevronDown className="h-4 w-4" />
           ) : (
@@ -271,26 +284,26 @@ export const TimingRow = React.memo(function TimingRow({
         </div>
       </div>
 
-      {/* Expandable drawer for mobile columns, multi-driver crews, and series extras */}
+      {/* Expandable drawer */}
       {isExpanded && (
-        <div className="space-y-2.5 border-t border-slate-800/60 bg-slate-950/70 px-4 py-3 text-xs">
+        <div className="space-y-2.5 border-t border-[#161616] bg-[#050505] px-4 py-3 text-xs">
           {/* Mobile-only hidden stats */}
           <div className="grid grid-cols-3 gap-2 md:hidden">
-            <div className="rounded bg-slate-900/90 p-2">
-              <div className="text-[10px] text-slate-400 uppercase">Interval</div>
-              <div className="font-semibold text-slate-200 tabular-nums">
+            <div className="rounded border border-[#1f1f1f] bg-[#0a0a0a] p-2">
+              <div className="text-[10px] text-[#737373] uppercase">Interval</div>
+              <div className="font-mono font-medium text-[#ededed] tabular-nums">
                 {formatGap(comp.interval)}
               </div>
             </div>
-            <div className="rounded bg-slate-900/90 p-2">
-              <div className="text-[10px] text-slate-400 uppercase">Best Lap</div>
-              <div className="font-semibold text-slate-200 tabular-nums">
+            <div className="rounded border border-[#1f1f1f] bg-[#0a0a0a] p-2">
+              <div className="text-[10px] text-[#737373] uppercase">Best Lap</div>
+              <div className="font-mono font-medium text-[#ededed] tabular-nums">
                 {formatDurationMs(comp.bestLapMs)}
               </div>
             </div>
-            <div className="rounded bg-slate-900/90 p-2">
-              <div className="text-[10px] text-slate-400 uppercase">Speed</div>
-              <div className="font-semibold text-slate-200 tabular-nums">
+            <div className="rounded border border-[#1f1f1f] bg-[#0a0a0a] p-2">
+              <div className="text-[10px] text-[#737373] uppercase">Speed</div>
+              <div className="font-mono font-medium text-[#ededed] tabular-nums">
                 {comp.speedTrapKph !== null ? `${comp.speedTrapKph.toFixed(1)} kph` : "--"}
               </div>
             </div>
@@ -301,7 +314,7 @@ export const TimingRow = React.memo(function TimingRow({
               {comp.sectors.map((seg) => (
                 <span
                   key={seg.index}
-                  className={`rounded border px-2 py-0.5 text-[11px] font-medium tabular-nums ${getSegmentColorClass(
+                  className={`rounded border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums ${getSegmentColorClass(
                     seg.status,
                   )}`}
                 >
@@ -314,17 +327,17 @@ export const TimingRow = React.memo(function TimingRow({
           {/* Multi-driver / rally crew */}
           {comp.drivers.length > 1 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-slate-400">
+              <span className="inline-flex items-center gap-1 text-[#737373]">
                 <Users className="h-3.5 w-3.5" />
                 Crew:
               </span>
               {comp.drivers.map((drv) => (
                 <span
                   key={drv.id}
-                  className={`rounded-md border px-2 py-0.5 text-[11px] ${
+                  className={`rounded border px-2 py-0.5 text-[11px] ${
                     drv.name === comp.activeDriverName
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-                      : "border-slate-700 bg-slate-900 text-slate-300"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                      : "border-[#262626] bg-[#0a0a0a] text-[#a3a3a3]"
                   }`}
                 >
                   {drv.name}
@@ -339,8 +352,8 @@ export const TimingRow = React.memo(function TimingRow({
           <div className="flex flex-wrap items-center justify-between gap-2">
             {renderSeriesExtraDetails(comp)}
             {comp.telemetry && (
-              <div className="inline-flex items-center gap-2 text-[11px] text-sky-300 tabular-nums">
-                <Gauge className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#d4d4d4] tabular-nums">
+                <Gauge className="h-3.5 w-3.5 text-[#737373]" />
                 {comp.telemetry.speedKph !== null && (
                   <span>{comp.telemetry.speedKph.toFixed(0)} kph</span>
                 )}

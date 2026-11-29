@@ -10,16 +10,12 @@
   ],
   "env": {
     "MSTINT_MODE": {
-      "description": "Set to 'replay' for looping demo telemetry on Heroku, or 'engine' for live scheduled feeds.",
+      "description": "Set to 'replay' for 24/7 looping 7-series showcase telemetry, or 'engine' for live scheduled feeds.",
       "value": "replay"
-    },
-    "MSTINT_REPLAY_FILE": {
-      "description": "Replay JSONL fixture used when MSTINT_MODE=replay.",
-      "value": "fixtures/replays/f1_monaco_sample.jsonl"
     },
     "MSTINT_REPLAY_SPEED": {
       "description": "Replay speed multiplier when MSTINT_MODE=replay.",
-      "value": "2.0"
+      "value": "1.5"
     },
     "MSTINT_REPLAY_LOOP": {
       "description": "Loop replay continuously when MSTINT_MODE=replay.",
@@ -28,6 +24,10 @@
     "MSTINT_CORS_ORIGINS": {
       "description": "Comma-separated allowed frontend origins (e.g. https://your-app.vercel.app).",
       "value": "*"
+    },
+    "MSTINT_ADMIN_TOKEN": {
+      "description": "Operator Bearer / X-Admin-Token protecting /api/schedule and /api/replay/control mutations.",
+      "generator": "secret"
     },
     "MSTINT_THROTTLE_MS": {
       "description": "WebSocket delta batching interval in milliseconds (250-500ms recommended).",

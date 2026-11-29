@@ -16,6 +16,8 @@ from mstint.replay import (
     ReplayEngine,
     ReplayRecordKind,
     SessionRecorder,
+    build_showcase_replay_engines,
+    create_multi_replay_app,
     create_replay_app,
     generate_sample_replay,
     load_replay_records,
@@ -181,8 +183,9 @@ def _cmd_replay_run(
 
 
 def _cmd_replay_serve(
-    file_path: str,
+    file_path: str | None,
     *,
+    serve_all: bool,
     host: str,
     port: int,
     speed: float,
@@ -190,13 +193,22 @@ def _cmd_replay_serve(
     paused: bool,
     max_sleep_sec: float | None,
 ) -> int:
-    app = create_replay_app(
-        file_path,
-        speed=speed,
-        loop=loop,
-        paused=paused,
-        max_sleep_sec=max_sleep_sec,
-    )
+    if serve_all or file_path is None:
+        engines = build_showcase_replay_engines(
+            speed=speed,
+            loop=loop,
+            paused=paused,
+            max_sleep_sec=max_sleep_sec,
+        )
+        app = create_multi_replay_app(engines)
+    else:
+        app = create_replay_app(
+            file_path,
+            speed=speed,
+            loop=loop,
+            paused=paused,
+            max_sleep_sec=max_sleep_sec,
+        )
     uvicorn.run(app, host=host, port=port)
     return 0
 
@@ -305,7 +317,17 @@ def build_parser() -> argparse.ArgumentParser:
     serve_p = replay_sub.add_parser(
         "serve", help="Start local FastAPI + WebSocket mock feed server"
     )
-    serve_p.add_argument("file", help="Path to a .jsonl replay recording")
+    serve_p.add_argument(
+        "file",
+        nargs="?",
+        default=None,
+        help="Path to a .jsonl replay recording (omit or use --all for all 7 series)",
+    )
+    serve_p.add_argument(
+        "--all",
+        action="store_true",
+        help="Serve looping multi-series showcase feeds and /api/hub across all 7 series",
+    )
     serve_p.add_argument("--host", default="127.0.0.1", help="Bind host")
     serve_p.add_argument("--port", type=int, default=8000, help="Bind port")
     serve_p.add_argument("--speed", type=float, default=1.0, help="Playback speed multiplier")
@@ -374,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.replay_command == "serve":
             return _cmd_replay_serve(
                 args.file,
+                serve_all=args.all,
                 host=args.host,
                 port=args.port,
                 speed=args.speed,

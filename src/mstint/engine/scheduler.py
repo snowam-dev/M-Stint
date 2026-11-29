@@ -17,6 +17,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from mstint.adapters import create_adapter
 from mstint.adapters.base import SeriesAdapter
 from mstint.engine.broadcaster import LiveTimingBroadcaster
+from mstint.ops.security import validate_adapter_config
 from mstint.schema.enums import SeriesId, SessionType
 from mstint.schema.models import SchemaModel
 
@@ -47,6 +48,7 @@ class ScheduledSession(SchemaModel):
         self.ends_at = self.ends_at.astimezone(UTC)
         if self.ends_at <= self.starts_at:
             raise ValueError("ends_at must be strictly after starts_at")
+        validate_adapter_config(self.adapter_config)
         return self
 
     def activation_window(self) -> tuple[datetime, datetime]:
